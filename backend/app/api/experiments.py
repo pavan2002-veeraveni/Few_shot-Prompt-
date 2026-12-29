@@ -76,6 +76,7 @@ def create_experiment(payload: ExperimentCreate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(run)
     worker.submit(run.id)
+    db.refresh(run)
     return {"id": run.id, "status": run.status}
 
 

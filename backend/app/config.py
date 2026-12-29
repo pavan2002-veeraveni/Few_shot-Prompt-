@@ -5,13 +5,36 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
+def _default_database_url() -> str:
+    raw = os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL")
+    if raw:
+        if raw.startswith("postgres://"):
+            return raw.replace("postgres://", "postgresql+psycopg2://", 1)
+        if raw.startswith("postgresql://"):
+            return raw.replace("postgresql://", "postgresql+psycopg2://", 1)
+        return raw
+    if os.getenv("VERCEL"):
+        return "sqlite:////tmp/fewshot_workbench.db"
+    return "sqlite:///./fewshot_workbench.db"
+
+
+def _default_artifact_dir() -> Path:
+    raw = os.getenv("ARTIFACT_DIR")
+    if raw:
+        return Path(raw)
+    if os.getenv("VERCEL"):
+        return Path("/tmp/artifacts")
+    return Path("./artifacts")
+
+
 @dataclass(frozen=True)
 class Settings:
-    database_url: str = os.getenv(
-        "DATABASE_URL",
-        "sqlite:///./fewshot_workbench.db",
+    database_url: str = _default_database_url()
+    artifact_dir: Path = _default_artifact_dir()
+    sync_execution: bool = (
+        os.getenv("SYNC_EXECUTION", "").lower() in ("1", "true", "yes")
+        or bool(os.getenv("VERCEL"))
     )
-    artifact_dir: Path = Path(os.getenv("ARTIFACT_DIR", "./artifacts"))
     default_provider: str = os.getenv("DEFAULT_PROVIDER", "mock")
     openai_model: str = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
     openai_embedding_model: str = os.getenv(

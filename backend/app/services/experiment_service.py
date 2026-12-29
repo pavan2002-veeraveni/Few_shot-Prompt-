@@ -30,6 +30,10 @@ class ExperimentWorker:
     def submit(self, run_id: str) -> None:
         flag = threading.Event()
         self._cancel_flags[run_id] = flag
+        if settings.sync_execution:
+            # Serverless platforms (e.g., Vercel) freeze execution after HTTP response returns.
+            self._execute_run(run_id, flag)
+            return
         t = threading.Thread(target=self._execute_run, args=(run_id, flag), daemon=True)
         t.start()
 
