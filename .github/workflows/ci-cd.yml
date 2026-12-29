@@ -306,7 +306,7 @@ jobs:
 
       - name: Scan backend image with Trivy
         if: steps.push-flag.outputs.push == 'true'
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ steps.image-names.outputs.backend_image }}@${{ steps.build-backend.outputs.digest }}
           format: sarif
@@ -317,7 +317,7 @@ jobs:
 
       - name: Scan frontend image with Trivy
         if: steps.push-flag.outputs.push == 'true'
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ steps.image-names.outputs.frontend_image }}@${{ steps.build-frontend.outputs.digest }}
           format: sarif
@@ -328,7 +328,7 @@ jobs:
 
       - name: Upload backend Trivy SARIF report
         if: steps.push-flag.outputs.push == 'true' && always()
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         continue-on-error: true
         with:
           sarif_file: trivy-backend.sarif
@@ -336,7 +336,7 @@ jobs:
 
       - name: Upload frontend Trivy SARIF report
         if: steps.push-flag.outputs.push == 'true' && always()
-        uses: github/codeql-action/upload-sarif@v3
+        uses: github/codeql-action/upload-sarif@v4
         continue-on-error: true
         with:
           sarif_file: trivy-frontend.sarif
