@@ -1,0 +1,14 @@
+{
+  "task": "task1_exemplar_bank",
+  "total_exemplars": 24,
+  "unique_normalized_hashes": 24,
+  "label_distribution": {
+    "billing": 6,
+    "technical": 6,
+    "account": 6,
+    "shipping": 6
+  },
+  "licences": [
+    "CC0-1.0"
+  ]
+}

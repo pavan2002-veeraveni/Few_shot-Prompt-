@@ -1,0 +1,87 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-fewshot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fewshot_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-fewshot_workbench}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-fewshot} -d ${POSTGRES_DB:-fewshot_workbench}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+    networks:
+      - fewshot_net
+
+  backend:
+    image: ${BACKEND_IMAGE:-fewshot-workbench-backend:local}
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: runtime
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-fewshot}:${POSTGRES_PASSWORD:-fewshot_dev_password}@db:5432/${POSTGRES_DB:-fewshot_workbench}
+      ARTIFACT_DIR: /app/artifacts
+      RUN_MIGRATIONS: "true"
+      DEFAULT_PROVIDER: ${DEFAULT_PROVIDER:-mock}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      OPENAI_EMBEDDING_MODEL: ${OPENAI_EMBEDDING_MODEL:-text-embedding-3-small}
+      DEFAULT_TIMEOUT_SECONDS: ${DEFAULT_TIMEOUT_SECONDS:-15.0}
+      DEFAULT_MAX_RETRIES: ${DEFAULT_MAX_RETRIES:-3}
+      DEFAULT_STEP_LIMIT: ${DEFAULT_STEP_LIMIT:-300}
+      DEFAULT_TOKEN_BUDGET: ${DEFAULT_TOKEN_BUDGET:-120000}
+      MAX_CONCURRENT_RUNS: ${MAX_CONCURRENT_RUNS:-2}
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    volumes:
+      - backend_artifacts:/app/artifacts
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+    networks:
+      - fewshot_net
+
+  frontend:
+    image: ${FRONTEND_IMAGE:-fewshot-workbench-frontend:local}
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      target: runtime
+    restart: unless-stopped
+    environment:
+      BACKEND_URL: http://backend:8000
+    ports:
+      - "${FRONTEND_PORT:-5173}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/nginx-health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - fewshot_net
+
+volumes:
+  postgres_data:
+  backend_artifacts:
+
+networks:
+  fewshot_net:
+    driver: bridge

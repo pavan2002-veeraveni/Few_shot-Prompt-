@@ -1,0 +1,55 @@
+from __future__ import annotations
+
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+
+from app.core.leakage import check_leakage
+from app.db import get_db
+from app.models import Dataset, DatasetItem
+from app.schemas import DatasetCreate
+
+router = APIRouter(prefix="/api/datasets", tags=["datasets"])
+
+
+@router.get("")
+def list_datasets(db: Session = Depends(get_db)):
+    datasets = db.query(Dataset).order_by(Dataset.created_at.asc()).all()
+    out = []
+    for ds in datasets:
+        count = db.query(DatasetItem).filter_by(dataset_id=ds.id).count()
+        out.append({
+            "id": ds.id,
+            "name": ds.name,
+            "kind": ds.kind,
+            "version": ds.version,
+            "description": ds.description,
+            "item_count": count,
+        })
+    return {"datasets": out}
+
+
+@router.post("", status_code=201)
+def create_dataset(payload: DatasetCreate, db: Session = Depends(get_db)):
+    if db.query(Dataset).filter_by(name=payload.name, version=payload.version).first():
+        raise HTTPException(status_code=409, detail={"code": "DATASET_EXISTS", "message": "Dataset name+version already exists."})
+    ds = Dataset(name=payload.name, kind=payload.kind, version=payload.version, description=payload.description)
+    db.add(ds)
+    db.commit()
+    db.refresh(ds)
+    return {"id": ds.id, "name": ds.name, "kind": ds.kind, "version": ds.version}
+
+
+@router.get("/leakage-check")
+def run_leakage_audit(exemplar_dataset_id: str, test_dataset_id: str, db: Session = Depends(get_db)):
+    if not db.get(Dataset, exemplar_dataset_id) or not db.get(Dataset, test_dataset_id):
+        raise HTTPException(
+            status_code=404,
+            detail={"code": "DATASET_NOT_FOUND", "message": "Exemplar or test dataset not found."},
+        )
+    ex_items = db.query(DatasetItem).filter_by(dataset_id=exemplar_dataset_id).all()
+    test_items = db.query(DatasetItem).filter_by(dataset_id=test_dataset_id).all()
+    rep = check_leakage(
+        [{"id": i.id, "input_text": i.input_text} for i in ex_items],
+        [{"id": i.id, "input_text": i.input_text} for i in test_items],
+    )
+    return rep.to_dict()

@@ -1,0 +1,159 @@
+{
+  "step_limit": {
+    "error_code": "STEP_LIMIT_EXCEEDED",
+    "message": "Hard step limit reached (2/2). Halting run safely.",
+    "trace": [
+      {
+        "sequence": 1,
+        "event_type": "step_limit_reached",
+        "timestamp": "2026-12-29T11:26:19.900159+00:00",
+        "duration_ms": null,
+        "attributes": {
+          "step_limit": 2,
+          "steps_used": 2,
+          "label": "step_2"
+        }
+      }
+    ]
+  },
+  "timeout": {
+    "error_code": "CALL_TIMEOUT",
+    "message": "Provider call exceeded per-call timeout of 0.05s.",
+    "trace": [
+      {
+        "sequence": 1,
+        "event_type": "provider_call_start",
+        "timestamp": "2026-12-29T11:26:19.900244+00:00",
+        "duration_ms": null,
+        "attributes": {
+          "operation": "slow_call",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 2,
+        "event_type": "provider_timeout",
+        "timestamp": "2026-12-29T11:26:20.110119+00:00",
+        "duration_ms": 209.861,
+        "attributes": {
+          "operation": "slow_call",
+          "attempt": 1,
+          "timeout_seconds": 0.05
+        }
+      }
+    ]
+  },
+  "retry": {
+    "recovered": true,
+    "retries": 2,
+    "content": "billing",
+    "trace": [
+      {
+        "sequence": 1,
+        "event_type": "provider_call_start",
+        "timestamp": "2026-12-29T11:26:20.110353+00:00",
+        "duration_ms": null,
+        "attributes": {
+          "operation": "flaky_call",
+          "attempt": 1
+        }
+      },
+      {
+        "sequence": 2,
+        "event_type": "provider_retry",
+        "timestamp": "2026-12-29T11:26:20.111757+00:00",
+        "duration_ms": 1.373,
+        "attributes": {
+          "operation": "flaky_call",
+          "retry_number": 1,
+          "max_retries": 3,
+          "backoff_seconds": 0.0232,
+          "reason": "Simulated transient 429 rate-limit error"
+        }
+      },
+      {
+        "sequence": 3,
+        "event_type": "provider_call_start",
+        "timestamp": "2026-12-29T11:26:20.135173+00:00",
+        "duration_ms": null,
+        "attributes": {
+          "operation": "flaky_call",
+          "attempt": 2
+        }
+      },
+      {
+        "sequence": 4,
+        "event_type": "provider_retry",
+        "timestamp": "2026-12-29T11:26:20.135958+00:00",
+        "duration_ms": 0.774,
+        "attributes": {
+          "operation": "flaky_call",
+          "retry_number": 2,
+          "max_retries": 3,
+          "backoff_seconds": 0.0403,
+          "reason": "Simulated transient 429 rate-limit error"
+        }
+      },
+      {
+        "sequence": 5,
+        "event_type": "provider_call_start",
+        "timestamp": "2026-12-29T11:26:20.176644+00:00",
+        "duration_ms": null,
+        "attributes": {
+          "operation": "flaky_call",
+          "attempt": 3
+        }
+      },
+      {
+        "sequence": 6,
+        "event_type": "provider_call_end",
+        "timestamp": "2026-12-29T11:26:20.177399+00:00",
+        "duration_ms": 0.757,
+        "attributes": {
+          "operation": "flaky_call",
+          "attempt": 3,
+          "status": "ok"
+        }
+      }
+    ]
+  },
+  "token_budget": {
+    "error_code": "TOKEN_BUDGET_EXCEEDED",
+    "message": "Request requires 120 tokens, exceeding remaining budget (50/50).",
+    "trace": [
+      {
+        "sequence": 1,
+        "event_type": "budget_rejected",
+        "timestamp": "2026-12-29T11:26:20.177465+00:00",
+        "duration_ms": null,
+        "attributes": {
+          "requested_tokens": 120,
+          "remaining_tokens": 50,
+          "token_budget": 50
+        }
+      }
+    ]
+  },
+  "validation_quarantine": {
+    "error_code": "INVALID_MODEL_OUTPUT",
+    "message": "Quarantined unvalidated model output: 'UNRECOGNIZED_CATEGORY_XYZ' not in ['billing', 'technical', 'account', 'shipping']",
+    "trace": [
+      {
+        "sequence": 1,
+        "event_type": "output_quarantined",
+        "timestamp": "2026-12-29T11:26:20.177513+00:00",
+        "duration_ms": null,
+        "attributes": {
+          "raw_output": "UNRECOGNIZED_CATEGORY_XYZ",
+          "allowed_labels": [
+            "billing",
+            "technical",
+            "account",
+            "shipping"
+          ],
+          "valid": false
+        }
+      }
+    ]
+  }
+}

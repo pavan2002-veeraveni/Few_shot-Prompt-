@@ -1,0 +1,405 @@
+name: FewShotLab CI/CD Pipeline
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: "Run production deploy job after checks pass"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  packages: write
+  security-events: write
+
+concurrency:
+  group: ci-cd-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.11"
+  NODE_VERSION: "20"
+  REGISTRY: ghcr.io
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # 1. Secret & repository hygiene gate
+  # ---------------------------------------------------------------------------
+  secret-hygiene:
+    name: Secret Hygiene Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Ensure no .env files are committed
+        run: |
+          if git ls-files | grep -E '(^|/)\.env(\..+)?$' | grep -v '\.env\.example$'; then
+            echo "::error::Committed .env file detected. Remove it from git history and rotate any exposed secrets."
+            exit 1
+          fi
+          echo "No committed .env files found."
+
+      - name: Scan tracked source for leaked API keys
+        run: |
+          PATTERN='(sk-(proj-)?[A-Za-z0-9_-]{20,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|xox[baprs]-[A-Za-z0-9-]{10,})'
+          if git grep -nE "$PATTERN" -- ':!.github/workflows/ci-cd.yml' ':!evidence/*' ':!backend/tests/*'; then
+            echo "::error::Potential hardcoded secret detected."
+            exit 1
+          fi
+          echo "Secret scan passed."
+
+  # ---------------------------------------------------------------------------
+  # 2. Backend CI: syntax check, pytest, Postgres 16 Alembic migrations, CLI
+  # ---------------------------------------------------------------------------
+  backend-ci:
+    name: Backend Test, Migrate & CLI
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: fewshot
+          POSTGRES_PASSWORD: fewshot_ci_password
+          POSTGRES_DB: fewshot_workbench
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U fewshot -d fewshot_workbench"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      DATABASE_URL: postgresql+psycopg2://fewshot:fewshot_ci_password@localhost:5432/fewshot_workbench
+      DEFAULT_PROVIDER: mock
+      MPLCONFIGDIR: /tmp/matplotlib
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ env.PYTHON_VERSION }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Byte-compile Python modules
+        working-directory: backend
+        run: python -m compileall -q app tests alembic cli.py
+
+      - name: Verify Alembic migrations (upgrade -> downgrade -> upgrade) on PostgreSQL 16
+        working-directory: backend
+        run: |
+          alembic upgrade head
+          alembic downgrade base
+          alembic upgrade head
+
+      - name: Run automated pytest suite
+        working-directory: backend
+        run: pytest -v --junitxml=junit-backend.xml
+
+      - name: Run CLI assessment tasks & guardrails verification
+        working-directory: backend
+        run: |
+          python cli.py task1
+          python cli.py task2
+          python cli.py task3
+          python cli.py task4
+          python cli.py task5
+          python cli.py guardrails
+          python cli.py stretch
+
+      - name: Upload backend test & evidence artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-verification-artifacts
+          path: |
+            backend/junit-backend.xml
+            evidence/
+          if-no-files-found: warn
+          retention-days: 14
+
+  # ---------------------------------------------------------------------------
+  # 3. Frontend CI: reproducible install, strict typecheck, Vite prod build
+  # ---------------------------------------------------------------------------
+  frontend-ci:
+    name: Frontend Typecheck & Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: TypeScript strict typecheck
+        working-directory: frontend
+        run: npx tsc --noEmit
+
+      - name: Build production bundle
+        working-directory: frontend
+        run: npm run build
+
+      - name: Upload frontend dist bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
+          retention-days: 7
+
+  # ---------------------------------------------------------------------------
+  # 4. Docker build, GHCR publish (on push/tag), and full Compose smoke test
+  # ---------------------------------------------------------------------------
+  docker-build-and-smoke:
+    name: Docker Build, Smoke Test & Publish
+    needs: [secret-hygiene, backend-ci, frontend-ci]
+    runs-on: ubuntu-latest
+    outputs:
+      backend_digest: ${{ steps.build-backend.outputs.digest }}
+      frontend_digest: ${{ steps.build-frontend.outputs.digest }}
+      backend_image: ${{ steps.image-names.outputs.backend_image }}
+      frontend_image: ${{ steps.image-names.outputs.frontend_image }}
+      should_push: ${{ steps.push-flag.outputs.push }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Normalize lowercase GHCR image names
+        id: image-names
+        run: |
+          REPO_LC="$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')"
+          echo "backend_image=${{ env.REGISTRY }}/${REPO_LC}-backend" >> "$GITHUB_OUTPUT"
+          echo "frontend_image=${{ env.REGISTRY }}/${REPO_LC}-frontend" >> "$GITHUB_OUTPUT"
+
+      - name: Determine whether to push images
+        id: push-flag
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ] && { [ "${{ github.ref }}" = "refs/heads/main" ] || [ "${{ github.ref }}" = "refs/heads/master" ] || [[ "${{ github.ref }}" == refs/tags/v* ]]; }; then
+            echo "push=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "push=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry (GHCR)
+        if: steps.push-flag.outputs.push == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Generate backend image metadata
+        id: meta-backend
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.image-names.outputs.backend_image }}
+          tags: |
+            type=ref,event=branch
+            type=semver,pattern={{version}}
+            type=sha,prefix=sha-
+            type=raw,value=latest,enable=${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+
+      - name: Generate frontend image metadata
+        id: meta-frontend
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ steps.image-names.outputs.frontend_image }}
+          tags: |
+            type=ref,event=branch
+            type=semver,pattern={{version}}
+            type=sha,prefix=sha-
+            type=raw,value=latest,enable=${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+
+      - name: Build & push backend Docker image
+        id: build-backend
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: backend/Dockerfile
+          target: runtime
+          push: ${{ steps.push-flag.outputs.push == 'true' }}
+          load: ${{ steps.push-flag.outputs.push != 'true' }}
+          tags: ${{ steps.meta-backend.outputs.tags }}
+          labels: ${{ steps.meta-backend.outputs.labels }}
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
+
+      - name: Build & push frontend Docker image
+        id: build-frontend
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: frontend/Dockerfile
+          target: runtime
+          push: ${{ steps.push-flag.outputs.push == 'true' }}
+          load: ${{ steps.push-flag.outputs.push != 'true' }}
+          tags: ${{ steps.meta-frontend.outputs.tags }}
+          labels: ${{ steps.meta-frontend.outputs.labels }}
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,mode=max,scope=frontend
+
+      - name: End-to-end Docker Compose smoke test
+        env:
+          POSTGRES_PASSWORD: fewshot_smoke_password
+          DEFAULT_PROVIDER: mock
+        run: |
+          docker compose config --quiet
+          docker compose up -d --build --wait --wait-timeout 120
+
+          echo "Probing backend health..."
+          curl -fsS http://127.0.0.1:8000/api/health
+          echo ""
+
+          echo "Probing backend safe settings..."
+          curl -fsS http://127.0.0.1:8000/api/settings | grep -q '"default_provider"'
+
+          echo "Probing seeded demo datasets..."
+          curl -fsS http://127.0.0.1:8000/api/datasets | grep -q 'demo-exemplars'
+
+          echo "Probing frontend Nginx health..."
+          curl -fsS http://127.0.0.1:5173/nginx-health
+
+          echo "Probing frontend -> Nginx -> backend /api/health proxy..."
+          curl -fsS http://127.0.0.1:5173/api/health | grep -q '"connected"'
+
+          echo "Probing frontend SPA HTML..."
+          curl -fsS http://127.0.0.1:5173/ | grep -q 'FewShotLab'
+
+          echo "All Compose smoke checks passed!"
+
+      - name: Dump Compose logs on failure
+        if: failure()
+        run: docker compose logs --no-color --tail=150
+
+      - name: Tear down Compose smoke stack
+        if: always()
+        run: docker compose down -v --remove-orphans
+
+      - name: Scan backend image with Trivy
+        if: steps.push-flag.outputs.push == 'true'
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ steps.image-names.outputs.backend_image }}@${{ steps.build-backend.outputs.digest }}
+          format: sarif
+          output: trivy-backend.sarif
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "0"
+
+      - name: Scan frontend image with Trivy
+        if: steps.push-flag.outputs.push == 'true'
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ steps.image-names.outputs.frontend_image }}@${{ steps.build-frontend.outputs.digest }}
+          format: sarif
+          output: trivy-frontend.sarif
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "0"
+
+      - name: Upload backend Trivy SARIF report
+        if: steps.push-flag.outputs.push == 'true' && always()
+        uses: github/codeql-action/upload-sarif@v3
+        continue-on-error: true
+        with:
+          sarif_file: trivy-backend.sarif
+          category: trivy-backend
+
+      - name: Upload frontend Trivy SARIF report
+        if: steps.push-flag.outputs.push == 'true' && always()
+        uses: github/codeql-action/upload-sarif@v3
+        continue-on-error: true
+        with:
+          sarif_file: trivy-frontend.sarif
+          category: trivy-frontend
+
+  # ---------------------------------------------------------------------------
+  # 5. Production deploy (runs on default branch push, tags, or manual trigger)
+  # ---------------------------------------------------------------------------
+  deploy:
+    name: Deploy to Production
+    needs: [docker-build-and-smoke]
+    if: >-
+      github.event_name != 'pull_request' &&
+      (needs.docker-build-and-smoke.outputs.should_push == 'true' ||
+       (github.event_name == 'workflow_dispatch' && inputs.deploy == true))
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+      DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+      DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+      BACKEND_IMAGE: ${{ needs.docker-build-and-smoke.outputs.backend_image }}@${{ needs.docker-build-and-smoke.outputs.backend_digest }}
+      FRONTEND_IMAGE: ${{ needs.docker-build-and-smoke.outputs.frontend_image }}@${{ needs.docker-build-and-smoke.outputs.frontend_digest }}
+
+    steps:
+      - name: Check deployment target configuration
+        id: check-target
+        run: |
+          if [ -n "$DEPLOY_HOST" ] && [ -n "$DEPLOY_USER" ] && [ -n "$DEPLOY_SSH_KEY" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "### Deploy skipped (no SSH target secrets configured)"
+              echo "Images were built, smoke-tested, and published to GHCR:"
+              echo "- Backend digest: \`${{ needs.docker-build-and-smoke.outputs.backend_digest }}\`"
+              echo "- Frontend digest: \`${{ needs.docker-build-and-smoke.outputs.frontend_digest }}\`"
+              echo ""
+              echo "Configure \`DEPLOY_HOST\`, \`DEPLOY_USER\`, \`DEPLOY_SSH_KEY\`, and optional \`DEPLOY_PATH\` in the **production** GitHub Environment to enable automated rollout."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Deploy via SSH using published GHCR images
+        if: steps.check-target.outputs.configured == 'true'
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_ACTOR: ${{ github.actor }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+
+          REMOTE_DIR="${DEPLOY_PATH:-/opt/fewshot-workbench}"
+          ssh -i ~/.ssh/deploy_key "${DEPLOY_USER}@${DEPLOY_HOST}" bash -s <<EOF
+            set -euo pipefail
+            cd "${REMOTE_DIR}"
+            echo "${GHCR_TOKEN}" | docker login ghcr.io -u "${GHCR_ACTOR}" --password-stdin
+            export BACKEND_IMAGE="${BACKEND_IMAGE}"
+            export FRONTEND_IMAGE="${FRONTEND_IMAGE}"
+            docker compose pull backend frontend
+            docker compose up -d --remove-orphans
+            docker image prune -f
+          EOF
+          rm -f ~/.ssh/deploy_key

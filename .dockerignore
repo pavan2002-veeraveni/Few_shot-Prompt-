@@ -1,0 +1,43 @@
+# Version control & editor
+.git
+.gitignore
+.github
+.vscode
+.idea
+
+# Python
+**/__pycache__
+**/*.py[cod]
+**/*$py.class
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/.venv
+**/venv
+**/*.egg-info
+
+# Local runtime state & generated artifacts
+**/*.db
+**/*.db-journal
+**/*.sqlite
+**/*.sqlite3
+artifacts/
+backend/artifacts/
+evidence/
+
+# Node / Frontend
+node_modules/
+frontend/node_modules/
+frontend/dist/
+npm-debug.log*
+
+# Secrets & local env files (never bake into images)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Docs & misc
+README.md
+docker-compose*.yml
