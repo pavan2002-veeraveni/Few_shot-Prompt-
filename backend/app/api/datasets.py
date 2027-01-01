@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.core.leakage import check_leakage
@@ -14,17 +15,22 @@ router = APIRouter(prefix="/api/datasets", tags=["datasets"])
 @router.get("")
 def list_datasets(db: Session = Depends(get_db)):
     datasets = db.query(Dataset).order_by(Dataset.created_at.asc()).all()
-    out = []
-    for ds in datasets:
-        count = db.query(DatasetItem).filter_by(dataset_id=ds.id).count()
-        out.append({
+    counts = dict(
+        db.query(DatasetItem.dataset_id, func.count(DatasetItem.id))
+        .group_by(DatasetItem.dataset_id)
+        .all()
+    )
+    out = [
+        {
             "id": ds.id,
             "name": ds.name,
             "kind": ds.kind,
             "version": ds.version,
             "description": ds.description,
-            "item_count": count,
-        })
+            "item_count": int(counts.get(ds.id, 0)),
+        }
+        for ds in datasets
+    ]
     return {"datasets": out}
 
 

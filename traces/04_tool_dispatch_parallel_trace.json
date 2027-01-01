@@ -1,0 +1,294 @@
+{
+  "correlation_id": "3160fca2-e355-4c6b-9088-b622f2266258",
+  "ticket_id": "T-DEMO-01",
+  "ticket_text": "My Visa card was charged twice on my latest invoice.",
+  "iterations": 4,
+  "tool_calls_executed": 4,
+  "terminated_reason": "completed",
+  "final_response": "{\"status\": \"routed\", \"ticket_id\": \"T-DEMO-01\", \"details\": {\"ok\": true, \"result\": {\"ticket_id\": \"T-DEMO-01\", \"label\": \"billing\", \"queue\": \"finance-ops-queue\", \"routed\": true}, \"deduplicated\": false}}",
+  "available_tools": [
+    "check_leakage",
+    "classify_ticket",
+    "evaluate_single_shot",
+    "route_ticket",
+    "select_exemplars"
+  ],
+  "conversation": [
+    {
+      "role": "system",
+      "content": "Triage the support ticket safely using approved assessment tools."
+    },
+    {
+      "role": "user",
+      "content": "My Visa card was charged twice on my latest invoice."
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "id": "call_leak_1",
+          "type": "function",
+          "function": {
+            "name": "check_leakage",
+            "arguments": "{}"
+          }
+        },
+        {
+          "id": "call_sel_1",
+          "type": "function",
+          "function": {
+            "name": "select_exemplars",
+            "arguments": "{\"query\": \"My Visa card was charged twice on my latest invoice.\", \"k\": 3, \"mode\": \"dynamic\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_leak_1",
+      "content": "{\"ok\": true, \"result\": {\"clean\": true, \"exemplar_count\": 24, \"test_count\": 50, \"overlap_count\": 0}, \"deduplicated\": false}"
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_sel_1",
+      "content": "{\"ok\": true, \"result\": {\"selected_ids\": [\"ex-b1\", \"ex-b5\", \"ex-b6\"], \"mode\": \"dynamic\", \"ordering\": \"original\", \"count\": 3}, \"deduplicated\": false}"
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "id": "call_cls_2",
+          "type": "function",
+          "function": {
+            "name": "classify_ticket",
+            "arguments": "{\"query\": \"My Visa card was charged twice on my latest invoice.\", \"k\": 3, \"mode\": \"dynamic\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_cls_2",
+      "content": "{\"ok\": true, \"result\": {\"predicted_label\": \"billing\", \"selected_exemplar_ids\": [\"ex-b1\", \"ex-b5\", \"ex-b6\"], \"prompt_tokens\": 105, \"completion_tokens\": 1, \"is_mock\": true}, \"deduplicated\": false}"
+    },
+    {
+      "role": "assistant",
+      "content": null,
+      "tool_calls": [
+        {
+          "id": "call_route_3",
+          "type": "function",
+          "function": {
+            "name": "route_ticket",
+            "arguments": "{\"ticket_id\": \"T-DEMO-01\", \"label\": \"billing\"}"
+          },
+          "idempotency_key": "route:T-DEMO-01"
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_route_3",
+      "content": "{\"ok\": true, \"result\": {\"ticket_id\": \"T-DEMO-01\", \"label\": \"billing\", \"queue\": \"finance-ops-queue\", \"routed\": true}, \"deduplicated\": false}"
+    },
+    {
+      "role": "assistant",
+      "content": "{\"status\": \"routed\", \"ticket_id\": \"T-DEMO-01\", \"details\": {\"ok\": true, \"result\": {\"ticket_id\": \"T-DEMO-01\", \"label\": \"billing\", \"queue\": \"finance-ops-queue\", \"routed\": true}, \"deduplicated\": false}}",
+      "tool_calls": []
+    }
+  ],
+  "tool_results": [
+    {
+      "call_id": "call_leak_1",
+      "tool_name": "check_leakage",
+      "ok": true,
+      "output": {
+        "clean": true,
+        "exemplar_count": 24,
+        "test_count": 50,
+        "overlap_count": 0
+      },
+      "error_code": null,
+      "error_message": null,
+      "duration_ms": 4.245,
+      "retries": 0,
+      "deduplicated": false,
+      "correlation_id": "3160fca2-e355-4c6b-9088-b622f2266258"
+    },
+    {
+      "call_id": "call_sel_1",
+      "tool_name": "select_exemplars",
+      "ok": true,
+      "output": {
+        "selected_ids": [
+          "ex-b1",
+          "ex-b5",
+          "ex-b6"
+        ],
+        "mode": "dynamic",
+        "ordering": "original",
+        "count": 3
+      },
+      "error_code": null,
+      "error_message": null,
+      "duration_ms": 9.064,
+      "retries": 0,
+      "deduplicated": false,
+      "correlation_id": "3160fca2-e355-4c6b-9088-b622f2266258"
+    },
+    {
+      "call_id": "call_cls_2",
+      "tool_name": "classify_ticket",
+      "ok": true,
+      "output": {
+        "predicted_label": "billing",
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b5",
+          "ex-b6"
+        ],
+        "prompt_tokens": 105,
+        "completion_tokens": 1,
+        "is_mock": true
+      },
+      "error_code": null,
+      "error_message": null,
+      "duration_ms": 2.97,
+      "retries": 0,
+      "deduplicated": false,
+      "correlation_id": "3160fca2-e355-4c6b-9088-b622f2266258"
+    },
+    {
+      "call_id": "call_route_3",
+      "tool_name": "route_ticket",
+      "ok": true,
+      "output": {
+        "ticket_id": "T-DEMO-01",
+        "label": "billing",
+        "queue": "finance-ops-queue",
+        "routed": true
+      },
+      "error_code": null,
+      "error_message": null,
+      "duration_ms": 0.646,
+      "retries": 0,
+      "deduplicated": false,
+      "correlation_id": "3160fca2-e355-4c6b-9088-b622f2266258"
+    }
+  ],
+  "trace": [
+    {
+      "sequence": 1,
+      "event_type": "tool_executed",
+      "timestamp": "2027-01-01T11:28:54.857293+00:00",
+      "duration_ms": 4.245,
+      "attributes": {
+        "call_id": "call_leak_1",
+        "tool_name": "check_leakage",
+        "side_effect": "read_only",
+        "parallel_safe": true,
+        "retries": 0,
+        "correlation_id": "3160fca2-e355-4c6b-9088-b622f2266258",
+        "ok": true
+      }
+    },
+    {
+      "sequence": 2,
+      "event_type": "tool_executed",
+      "timestamp": "2027-01-01T11:28:54.858238+00:00",
+      "duration_ms": 9.064,
+      "attributes": {
+        "call_id": "call_sel_1",
+        "tool_name": "select_exemplars",
+        "side_effect": "read_only",
+        "parallel_safe": true,
+        "retries": 0,
+        "correlation_id": "3160fca2-e355-4c6b-9088-b622f2266258",
+        "ok": true
+      }
+    },
+    {
+      "sequence": 3,
+      "event_type": "parallel_batch_completed",
+      "timestamp": "2027-01-01T11:28:54.858899+00:00",
+      "duration_ms": 25.927,
+      "attributes": {
+        "correlation_id": "3160fca2-e355-4c6b-9088-b622f2266258",
+        "total_calls": 2,
+        "parallel_count": 2,
+        "sequential_count": 0,
+        "succeeded": 2,
+        "failed": 0,
+        "sum_tool_duration_ms": 13.309,
+        "wall_clock_ms": 25.927,
+        "speedup_factor": 0.51
+      }
+    },
+    {
+      "sequence": 4,
+      "event_type": "tool_executed",
+      "timestamp": "2027-01-01T11:28:54.863142+00:00",
+      "duration_ms": 2.97,
+      "attributes": {
+        "call_id": "call_cls_2",
+        "tool_name": "classify_ticket",
+        "side_effect": "compute",
+        "parallel_safe": true,
+        "retries": 0,
+        "correlation_id": "3160fca2-e355-4c6b-9088-b622f2266258",
+        "ok": true
+      }
+    },
+    {
+      "sequence": 5,
+      "event_type": "parallel_batch_completed",
+      "timestamp": "2027-01-01T11:28:54.863861+00:00",
+      "duration_ms": 4.569,
+      "attributes": {
+        "correlation_id": "3160fca2-e355-4c6b-9088-b622f2266258",
+        "total_calls": 1,
+        "parallel_count": 1,
+        "sequential_count": 0,
+        "succeeded": 1,
+        "failed": 0,
+        "sum_tool_duration_ms": 2.97,
+        "wall_clock_ms": 4.569,
+        "speedup_factor": 0.65
+      }
+    },
+    {
+      "sequence": 6,
+      "event_type": "tool_executed",
+      "timestamp": "2027-01-01T11:28:54.864937+00:00",
+      "duration_ms": 0.646,
+      "attributes": {
+        "call_id": "call_route_3",
+        "tool_name": "route_ticket",
+        "side_effect": "write_idempotent",
+        "parallel_safe": false,
+        "retries": 0,
+        "correlation_id": "3160fca2-e355-4c6b-9088-b622f2266258",
+        "ok": true
+      }
+    },
+    {
+      "sequence": 7,
+      "event_type": "parallel_batch_completed",
+      "timestamp": "2027-01-01T11:28:54.864989+00:00",
+      "duration_ms": 0.875,
+      "attributes": {
+        "correlation_id": "3160fca2-e355-4c6b-9088-b622f2266258",
+        "total_calls": 1,
+        "parallel_count": 0,
+        "sequential_count": 1,
+        "succeeded": 1,
+        "failed": 0,
+        "sum_tool_duration_ms": 0.646,
+        "wall_clock_ms": 0.875,
+        "speedup_factor": 0.74
+      }
+    }
+  ]
+}

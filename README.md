@@ -1,60 +1,96 @@
 # FewShotLab — Topic 8 Few-Shot Prompting Assessment Workbench
 
-Full-stack, runnable assessment platform implementing all five Topic 8 Few-Shot Prompting tasks, all six required runtime guardrails, structured tracing, and the Topic 1 agent-loop stretch task.
+Full-stack, runnable assessment platform implementing all five Topic 8 Few-Shot Prompting tasks, all six required runtime guardrails, structured tracing, a Topic 1 agent-loop stretch task, and a strict tool registry, dispatcher, bounded execution loop, and controlled parallel executor.
+
+- **Live Production App (Vercel Services — Beta):** https://fewshot-assessment-workbench.vercel.app
+- **Public GitHub Repository:** https://github.com/pavan2002-veeraveni/few--shot-prompting-
+- **Video Demo (Loom / YouTube):** *Pending manual recording & upload — see [docs/video_demonstration.md](docs/video_demonstration.md) for the complete script and checklist.*
 
 ## Architecture
 
-- **Frontend (`frontend/`):** React + TypeScript + Vite responsive UI communicating strictly with `/api/*`. Never holds provider keys or calls model providers directly.
-- **Backend (`backend/`):** Python 3.10+ FastAPI + Pydantic + SQLAlchemy 2.0 + Alembic migrations. Evaluation logic lives in `app/core/` (`evaluation.py`, `selector.py`, `leakage.py`, `guardrails.py`, `providers.py`, `plotting.py`, `agent_stretch.py`).
-- **Database:** PostgreSQL via `docker-compose.yml` (with SQLite fallback for zero-dependency local CLI/pytest runs).
-- **Providers:** Deterministic credential-free mock provider (`DeterministicMockProvider`) by default; real `OpenAIProvider` enabled explicitly via `OPENAI_API_KEY` environment variable only.
+- **Frontend (`frontend/`):** React 18 + TypeScript + Vite SPA with custom dark workbench CSS communicating strictly with `/api/*`. Never holds provider keys or calls model providers directly.
+- **Backend (`backend/`):** Python 3.11+ FastAPI + Pydantic v2 + SQLAlchemy 2.0 + Alembic migrations.
+  - Core evaluation engine (`app/core/`): `normalization.py`, `providers.py`, `selector.py`, `leakage.py`, `guardrails.py`, `evaluation.py`, `plotting.py`.
+  - Controlled agent & tool execution (`app/core/`): `tool_registry.py`, `tool_dispatcher.py`, `parallel_executor.py`, `agent_stretch.py`.
+- **Database:** PostgreSQL 16 via `docker-compose.yml` (with SQLite fallback for local CLI/pytest and ephemeral `/tmp` SQLite on Vercel when `DATABASE_URL` is unset).
+- **Providers:** Deterministic credential-free mock provider (`DeterministicMockProvider`, clearly marked `is_mock: true`) by default; real `OpenAIProvider` enabled explicitly via `OPENAI_API_KEY` environment variable only.
+- **Auth/RBAC Note:** User authentication and RBAC are outside the Topic 8 assessment specification. Tool-level permission checks (`required_permissions` in `ToolRegistry` / `ToolDispatcher`) **are** implemented and tested (`UNAUTHORIZED_TOOL`).
+
+## Dependency Pinning & Reproducibility
+
+- **Backend Production:** [backend/requirements.txt](backend/requirements.txt) — exact `==` pins (`python-3.11` in [backend/runtime.txt](backend/runtime.txt); Python `3.11` marker for `numpy==2.4.6` vs `3.12+` `numpy==2.6.0`).
+- **Backend Dev/Test/Audit:** [backend/requirements-dev.txt](backend/requirements-dev.txt) — exact `==` pins for `pytest`, `pytest-cov`, `httpx`, and `pip-audit`.
+- **Frontend:** [frontend/package-lock.json](frontend/package-lock.json) (`npm ci` enforced in Docker & CI; `"engines": { "node": ">=20.0.0" }`). `npm audit --omit=dev` reports **0 production vulnerabilities** (dev-only `esbuild`/`vite` advisory requires a major Vite v8 upgrade).
 
 ## Quick Start (Docker Compose)
 
-```bash
-cp .env.example .env
-docker compose up --build
+```powershell
+Copy-Item .env.example .env
+# Optional if defaults 5432/8000/5173 are busy:
+# $env:POSTGRES_PORT="5434"; $env:BACKEND_PORT="8002"; $env:FRONTEND_PORT="5176"
+docker compose up -d --build --wait
 ```
-- Frontend: `http://localhost:5173`
-- Backend API Docs: `http://localhost:8000/docs`
+- Frontend: `http://localhost:5173` (or `FRONTEND_PORT`)
+- Backend API Docs: `http://localhost:8000/docs` (or `BACKEND_PORT`)
 
 ## Local CLI & Verification Commands
 
-```bash
+```powershell
 cd backend
-pip install -r requirements.txt
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 
-# Run all automated tests (Tasks 1-5 success/failure, guardrails, API, stretch task)
-pytest -v
+# Run automated tests with coverage (saved in ../evidence/pytest_output.txt)
+.\.venv\Scripts\pytest.exe -v --cov=app --cov-report=term-missing
 
 # Run individual assessment tasks (saves artifacts in ../evidence/)
-python cli.py task1      # Exemplar bank validation
-python cli.py task2      # Static vs dynamic comparison
-python cli.py task3      # 0/1/3/5/8 shot curve on 50 held-out items + PNG plot
-python cli.py task4      # Original vs reversed vs seeded-shuffled order effects
-python cli.py task5      # Exact & normalized-hash leakage check
-python cli.py guardrails # Step limit, timeout, retry, token budget, validation quarantine
-python cli.py stretch    # Topic 1 agent loop wired with dynamic few-shot prompting
+.\.venv\Scripts\python.exe cli.py task1       # Exemplar bank validation
+.\.venv\Scripts\python.exe cli.py task2       # Static vs dynamic comparison
+.\.venv\Scripts\python.exe cli.py task3       # 0/1/3/5/8 shot curve on 50 held-out items + PNG plot
+.\.venv\Scripts\python.exe cli.py task4       # Original vs reversed vs seeded-shuffled order effects
+.\.venv\Scripts\python.exe cli.py task5       # Exact & normalized-hash leakage check
+.\.venv\Scripts\python.exe cli.py guardrails  # Step limit, timeout, retry, token budget, validation quarantine
+.\.venv\Scripts\python.exe cli.py stretch     # Topic 1 agent loop showing behavior_changed=true
+.\.venv\Scripts\python.exe cli.py tool_agent  # Bounded multi-step tool loop + parallel batch execution
 ```
 
 ## Environment Variables (Names Only)
 
-- `DATABASE_URL`
+- `DATABASE_URL` / `POSTGRES_URL` (optional; defaults to SQLite locally)
 - `DEFAULT_PROVIDER` (`mock` or `openai`)
 - `OPENAI_API_KEY` (required only when `provider_mode=openai`)
-- `OPENAI_MODEL`
-- `OPENAI_EMBEDDING_MODEL`
-- `DEFAULT_TIMEOUT_SECONDS`, `DEFAULT_MAX_RETRIES`, `DEFAULT_STEP_LIMIT`, `DEFAULT_TOKEN_BUDGET`
+- `OPENAI_MODEL`, `OPENAI_EMBEDDING_MODEL`
+- `DEFAULT_TIMEOUT_SECONDS`, `DEFAULT_MAX_RETRIES`, `DEFAULT_STEP_LIMIT`, `DEFAULT_TOKEN_BUDGET`, `MAX_CONCURRENT_RUNS`
+- `SYNC_EXECUTION` (auto-enabled on Vercel serverless)
 
-## Evidence Artifacts
+## Traces & Evidence Artifacts
 
-Pre-verified outputs from real local execution are stored in `evidence/`:
-- `pytest_output.txt`
-- `task1_exemplar_bank.json`
-- `task2_static_vs_dynamic.json`
-- `task3_shot_curve.json` & `task3_shot_curve.png`
-- `task4_order_effects.json`
-- `task5_leakage_check.json`
-- `guardrails_evidence.json`
-- `stretch_agent_trace.json`
-- `secret_hygiene_check.txt`
+Structured JSON traces in [`traces/`](traces/):
+- `traces/01_static_vs_dynamic_trace.json` — Task 2 comparison outcomes (`static=0.40`, `dynamic=0.98`, `delta=+0.58`)
+- `traces/02_guardrails_trace.json` — All 5 runtime guardrail enforcement & recovery traces
+- `traces/03_stretch_agent_trace.json` — Topic 1 stretch trace (`behavior_changed: true`: `technical` → `billing`)
+- `traces/04_tool_dispatch_parallel_trace.json` — Bounded multi-step tool dispatch + parallel `check_leakage`/`select_exemplars` batch
+
+Additional outputs in [`evidence/`](evidence/): `pytest_output.txt`, `task1_exemplar_bank.json`, `task2_static_vs_dynamic.json`, `task3_shot_curve.json`, `task3_shot_curve.png`, `task4_order_effects.json`, `task5_leakage_check.json`, `guardrails_evidence.json`, `stretch_agent_trace.json`, `tool_agent_trace.json`, `secret_hygiene_check.txt`.
+
+## Observed `pytest` Output (31 Passed, 91% Coverage)
+
+```text
+31 passed in 15.79s
+TOTAL                                 1550    132    91%
+```
+
+Key module coverage from [evidence/pytest_output.txt](evidence/pytest_output.txt):
+- `app/api/datasets.py`: `100%` | `app/api/health.py`: `100%` | `app/api/settings.py`: `100%`
+- `app/core/guardrails.py`: `100%` | `app/core/normalization.py`: `100%` | `app/core/plotting.py`: `100%`
+- `app/models.py`: `100%` | `app/services/artifact_store.py`: `100%`
+- `app/core/leakage.py`: `98%` | `app/core/selector.py`: `98%` | `app/core/agent_stretch.py`: `97%`
+- `app/core/tool_dispatcher.py`: `95%` | `app/core/parallel_executor.py`: `90%` | `app/core/tool_registry.py`: `89%`
+
+## Reflection (~300 Words)
+
+Building FewShotLab for Topic 8 demonstrated how cleanly separating core evaluation logic from HTTP, persistence, and provider adapters makes an AI workbench testable, reproducible, and portable across local CLI, Docker Compose, GitHub Actions, and Vercel Services. All five required tasks—exemplar curation, static vs. dynamic selection, the 50-item shot curve with Matplotlib plotting, ordering sensitivity, and fail-closed leakage auditing—share a single `app/core/` engine, so unit tests, API integration tests, and CLI runs verify identical behavior.
+
+Incorporating evaluator feedback surfaced important engineering improvements beyond the baseline mock evaluation. First, pinning exact dependency versions (`requirements.txt` for production, `requirements-dev.txt` for test/audit tooling, plus `frontend/package-lock.json`) eliminates silent version drift while keeping Python 3.11 (Docker/CI/Vercel) and Python 3.13 (local) compatible. Second, adding a centralized `ToolRegistry`, strict Pydantic-validated `ToolDispatcher`, `ParallelToolExecutor`, and bounded `run_bounded_tool_agent_loop()` resolved role overlap between reasoning, validation, authorization, concurrency, and persistence—proving real parallel speedup with deterministic result ordering, partial-failure isolation, idempotency deduplication, and zero traceback leakage. Third, checking the real Topic 1 stretch loop across the held-out set produced an authentic trace where dynamic 3-shot prompting flipped a billing ticket from `sre-tier2-queue` (`technical`, 0-shot) to `finance-ops-queue` (`billing`, 3-shot).
+
+The most instructive defects came from testing failure paths: a sibling-prefix path-traversal vulnerability in `LocalArtifactStore`, false-positive leakage checks on missing dataset IDs, intra-batch JSONL duplicate `500` crashes, and an N+1 dataset count query. Key remaining limitations include evaluating against a live `OPENAI_API_KEY`, attaching persistent Neon Postgres on Vercel instead of ephemeral `/tmp` SQLite, resolving the dev-only Vite/esbuild audit advisory via a planned major upgrade, and completing the recorded video walkthrough documented in `docs/video_demonstration.md`.

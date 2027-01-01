@@ -1,0 +1,1954 @@
+{
+  "task": "static_vs_dynamic",
+  "k": 3,
+  "static": {
+    "shots": 3,
+    "selection_mode": "static",
+    "ordering": "original",
+    "seed": 42,
+    "provider": "deterministic_mock",
+    "model": "mock-fewshot-v1",
+    "embedding_model": "mock-lexical-hash-64d",
+    "is_mock": true,
+    "test_count": 50,
+    "evaluated_count": 50,
+    "valid_count": 50,
+    "invalid_or_failed_count": 0,
+    "correct_count": 20,
+    "accuracy": 0.4,
+    "avg_latency_ms": 1.966,
+    "total_prompt_tokens": 5461,
+    "total_completion_tokens": 50,
+    "cancelled": false,
+    "terminated_reason": "completed"
+  },
+  "dynamic": {
+    "shots": 3,
+    "selection_mode": "dynamic",
+    "ordering": "original",
+    "seed": 42,
+    "provider": "deterministic_mock",
+    "model": "mock-fewshot-v1",
+    "embedding_model": "mock-lexical-hash-64d",
+    "is_mock": true,
+    "test_count": 50,
+    "evaluated_count": 50,
+    "valid_count": 50,
+    "invalid_or_failed_count": 0,
+    "correct_count": 49,
+    "accuracy": 0.98,
+    "avg_latency_ms": 1.809,
+    "total_prompt_tokens": 5702,
+    "total_completion_tokens": 50,
+    "cancelled": false,
+    "terminated_reason": "completed"
+  },
+  "accuracy_delta_dynamic_minus_static": 0.58,
+  "outcomes": {
+    "static": [
+      {
+        "test_item_id": "t-01",
+        "expected_label": "billing",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 18.088,
+        "prompt_tokens": 110,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-02",
+        "expected_label": "billing",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.781,
+        "prompt_tokens": 108,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-03",
+        "expected_label": "billing",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.005,
+        "prompt_tokens": 108,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-04",
+        "expected_label": "billing",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.219,
+        "prompt_tokens": 109,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-05",
+        "expected_label": "billing",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.087,
+        "prompt_tokens": 110,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-06",
+        "expected_label": "billing",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.001,
+        "prompt_tokens": 107,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-07",
+        "expected_label": "billing",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.187,
+        "prompt_tokens": 108,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-08",
+        "expected_label": "billing",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 2.154,
+        "prompt_tokens": 111,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-09",
+        "expected_label": "billing",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.043,
+        "prompt_tokens": 109,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-10",
+        "expected_label": "billing",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.05,
+        "prompt_tokens": 108,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-11",
+        "expected_label": "billing",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.059,
+        "prompt_tokens": 112,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-12",
+        "expected_label": "billing",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.739,
+        "prompt_tokens": 109,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-13",
+        "expected_label": "billing",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.471,
+        "prompt_tokens": 108,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-14",
+        "expected_label": "technical",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": false,
+        "latency_ms": 1.179,
+        "prompt_tokens": 111,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-15",
+        "expected_label": "technical",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": false,
+        "latency_ms": 1.405,
+        "prompt_tokens": 111,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-16",
+        "expected_label": "technical",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": false,
+        "latency_ms": 1.678,
+        "prompt_tokens": 112,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-17",
+        "expected_label": "technical",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": false,
+        "latency_ms": 1.534,
+        "prompt_tokens": 109,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-18",
+        "expected_label": "technical",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": false,
+        "latency_ms": 1.626,
+        "prompt_tokens": 110,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-19",
+        "expected_label": "technical",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": false,
+        "latency_ms": 2.935,
+        "prompt_tokens": 111,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-20",
+        "expected_label": "technical",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": false,
+        "latency_ms": 1.644,
+        "prompt_tokens": 109,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-21",
+        "expected_label": "technical",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": false,
+        "latency_ms": 1.46,
+        "prompt_tokens": 111,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-22",
+        "expected_label": "technical",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": false,
+        "latency_ms": 1.456,
+        "prompt_tokens": 111,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-23",
+        "expected_label": "technical",
+        "predicted_label": "technical",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.205,
+        "prompt_tokens": 111,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-24",
+        "expected_label": "technical",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": false,
+        "latency_ms": 2.42,
+        "prompt_tokens": 106,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-25",
+        "expected_label": "technical",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": false,
+        "latency_ms": 1.759,
+        "prompt_tokens": 111,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-26",
+        "expected_label": "technical",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": false,
+        "latency_ms": 1.242,
+        "prompt_tokens": 109,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-27",
+        "expected_label": "account",
+        "predicted_label": "account",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 2.659,
+        "prompt_tokens": 108,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-28",
+        "expected_label": "account",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": false,
+        "latency_ms": 2.461,
+        "prompt_tokens": 108,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-29",
+        "expected_label": "account",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": false,
+        "latency_ms": 1.731,
+        "prompt_tokens": 108,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-30",
+        "expected_label": "account",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": false,
+        "latency_ms": 1.718,
+        "prompt_tokens": 109,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-31",
+        "expected_label": "account",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": false,
+        "latency_ms": 1.739,
+        "prompt_tokens": 107,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-32",
+        "expected_label": "account",
+        "predicted_label": "account",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.454,
+        "prompt_tokens": 107,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-33",
+        "expected_label": "account",
+        "predicted_label": "account",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.438,
+        "prompt_tokens": 109,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-34",
+        "expected_label": "account",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": false,
+        "latency_ms": 0.977,
+        "prompt_tokens": 109,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-35",
+        "expected_label": "account",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": false,
+        "latency_ms": 0.997,
+        "prompt_tokens": 105,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-36",
+        "expected_label": "account",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": false,
+        "latency_ms": 1.163,
+        "prompt_tokens": 110,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-37",
+        "expected_label": "account",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": false,
+        "latency_ms": 2.887,
+        "prompt_tokens": 109,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-38",
+        "expected_label": "account",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": false,
+        "latency_ms": 2.285,
+        "prompt_tokens": 111,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-39",
+        "expected_label": "shipping",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": false,
+        "latency_ms": 1.519,
+        "prompt_tokens": 110,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-40",
+        "expected_label": "shipping",
+        "predicted_label": "shipping",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.362,
+        "prompt_tokens": 108,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-41",
+        "expected_label": "shipping",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": false,
+        "latency_ms": 1.225,
+        "prompt_tokens": 109,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-42",
+        "expected_label": "shipping",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": false,
+        "latency_ms": 1.139,
+        "prompt_tokens": 111,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-43",
+        "expected_label": "shipping",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": false,
+        "latency_ms": 1.595,
+        "prompt_tokens": 111,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-44",
+        "expected_label": "shipping",
+        "predicted_label": "shipping",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.838,
+        "prompt_tokens": 106,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-45",
+        "expected_label": "shipping",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": false,
+        "latency_ms": 1.117,
+        "prompt_tokens": 107,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-46",
+        "expected_label": "shipping",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": false,
+        "latency_ms": 3.046,
+        "prompt_tokens": 107,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-47",
+        "expected_label": "shipping",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": false,
+        "latency_ms": 2.154,
+        "prompt_tokens": 110,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-48",
+        "expected_label": "shipping",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": false,
+        "latency_ms": 1.99,
+        "prompt_tokens": 111,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-49",
+        "expected_label": "shipping",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": false,
+        "latency_ms": 2.003,
+        "prompt_tokens": 112,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-50",
+        "expected_label": "shipping",
+        "predicted_label": "shipping",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 2.363,
+        "prompt_tokens": 110,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b2",
+          "ex-b3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      }
+    ],
+    "dynamic": [
+      {
+        "test_item_id": "t-01",
+        "expected_label": "billing",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 2.319,
+        "prompt_tokens": 113,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b5",
+          "ex-b4"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-02",
+        "expected_label": "billing",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 2.958,
+        "prompt_tokens": 110,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b4",
+          "ex-b5",
+          "ex-b6"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-03",
+        "expected_label": "billing",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.443,
+        "prompt_tokens": 108,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b5",
+          "ex-b1",
+          "ex-b6"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-04",
+        "expected_label": "billing",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.299,
+        "prompt_tokens": 109,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b4",
+          "ex-b6"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-05",
+        "expected_label": "billing",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 2.152,
+        "prompt_tokens": 112,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b5",
+          "ex-b1",
+          "ex-b4"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-06",
+        "expected_label": "billing",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.73,
+        "prompt_tokens": 108,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b6",
+          "ex-b5"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-07",
+        "expected_label": "billing",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.336,
+        "prompt_tokens": 110,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b5",
+          "ex-b4",
+          "ex-b1"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-08",
+        "expected_label": "billing",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 3.197,
+        "prompt_tokens": 111,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b2",
+          "ex-a4",
+          "ex-b6"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-09",
+        "expected_label": "billing",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.802,
+        "prompt_tokens": 112,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b1",
+          "ex-b4",
+          "ex-b5"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-10",
+        "expected_label": "billing",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.079,
+        "prompt_tokens": 110,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b2",
+          "ex-b4",
+          "ex-b1"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-11",
+        "expected_label": "billing",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.162,
+        "prompt_tokens": 112,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b6",
+          "ex-b1",
+          "ex-b4"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-12",
+        "expected_label": "billing",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.212,
+        "prompt_tokens": 108,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b3",
+          "ex-b4",
+          "ex-b1"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-13",
+        "expected_label": "billing",
+        "predicted_label": "billing",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.331,
+        "prompt_tokens": 111,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-b5",
+          "ex-b1",
+          "ex-b4"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-14",
+        "expected_label": "technical",
+        "predicted_label": "technical",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 0.974,
+        "prompt_tokens": 116,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-t2",
+          "ex-t5",
+          "ex-t1"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-15",
+        "expected_label": "technical",
+        "predicted_label": "technical",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.269,
+        "prompt_tokens": 116,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-t2",
+          "ex-t1",
+          "ex-t4"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-16",
+        "expected_label": "technical",
+        "predicted_label": "technical",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 0.974,
+        "prompt_tokens": 117,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-t5",
+          "ex-t1",
+          "ex-t2"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-17",
+        "expected_label": "technical",
+        "predicted_label": "technical",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 3.657,
+        "prompt_tokens": 114,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-t5",
+          "ex-t2",
+          "ex-t1"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-18",
+        "expected_label": "technical",
+        "predicted_label": "technical",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 2.366,
+        "prompt_tokens": 117,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-t3",
+          "ex-t5",
+          "ex-t1"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-19",
+        "expected_label": "technical",
+        "predicted_label": "technical",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.755,
+        "prompt_tokens": 118,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-t5",
+          "ex-t1",
+          "ex-t6"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-20",
+        "expected_label": "technical",
+        "predicted_label": "technical",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.792,
+        "prompt_tokens": 115,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-t2",
+          "ex-t1",
+          "ex-t3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-21",
+        "expected_label": "technical",
+        "predicted_label": "shipping",
+        "valid": true,
+        "correct": false,
+        "latency_ms": 1.811,
+        "prompt_tokens": 119,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-t4",
+          "ex-t6",
+          "ex-s5"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-22",
+        "expected_label": "technical",
+        "predicted_label": "technical",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 2.029,
+        "prompt_tokens": 118,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-t5",
+          "ex-t1",
+          "ex-t4"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-23",
+        "expected_label": "technical",
+        "predicted_label": "technical",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 2.687,
+        "prompt_tokens": 116,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-t5",
+          "ex-t2",
+          "ex-t1"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-24",
+        "expected_label": "technical",
+        "predicted_label": "technical",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 2.898,
+        "prompt_tokens": 113,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-t6",
+          "ex-t5",
+          "ex-t1"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-25",
+        "expected_label": "technical",
+        "predicted_label": "technical",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.898,
+        "prompt_tokens": 118,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-t4",
+          "ex-t5",
+          "ex-t1"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-26",
+        "expected_label": "technical",
+        "predicted_label": "technical",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.085,
+        "prompt_tokens": 114,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-t2",
+          "ex-t1",
+          "ex-t4"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-27",
+        "expected_label": "account",
+        "predicted_label": "account",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.114,
+        "prompt_tokens": 116,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-a1",
+          "ex-a2",
+          "ex-a3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-28",
+        "expected_label": "account",
+        "predicted_label": "account",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.365,
+        "prompt_tokens": 113,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-a4",
+          "ex-a1",
+          "ex-a2"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-29",
+        "expected_label": "account",
+        "predicted_label": "account",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.326,
+        "prompt_tokens": 112,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-a2",
+          "ex-a1",
+          "ex-a4"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-30",
+        "expected_label": "account",
+        "predicted_label": "account",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.549,
+        "prompt_tokens": 113,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-a4",
+          "ex-a2",
+          "ex-a1"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-31",
+        "expected_label": "account",
+        "predicted_label": "account",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 3.377,
+        "prompt_tokens": 108,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-a4",
+          "ex-a2",
+          "ex-b1"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-32",
+        "expected_label": "account",
+        "predicted_label": "account",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.994,
+        "prompt_tokens": 112,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-a1",
+          "ex-a6",
+          "ex-a2"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-33",
+        "expected_label": "account",
+        "predicted_label": "account",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.715,
+        "prompt_tokens": 117,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-a1",
+          "ex-a2",
+          "ex-a5"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-34",
+        "expected_label": "account",
+        "predicted_label": "account",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 2.01,
+        "prompt_tokens": 117,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-a1",
+          "ex-a3",
+          "ex-a2"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-35",
+        "expected_label": "account",
+        "predicted_label": "account",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.575,
+        "prompt_tokens": 113,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-a1",
+          "ex-a3",
+          "ex-a2"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-36",
+        "expected_label": "account",
+        "predicted_label": "account",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.576,
+        "prompt_tokens": 112,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-a6",
+          "ex-a4",
+          "ex-a2"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-37",
+        "expected_label": "account",
+        "predicted_label": "account",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 3.049,
+        "prompt_tokens": 116,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-a2",
+          "ex-a1",
+          "ex-a3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-38",
+        "expected_label": "account",
+        "predicted_label": "account",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.54,
+        "prompt_tokens": 119,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-a1",
+          "ex-a2",
+          "ex-a3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-39",
+        "expected_label": "shipping",
+        "predicted_label": "shipping",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 2.07,
+        "prompt_tokens": 118,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-s2",
+          "ex-s6",
+          "ex-s1"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-40",
+        "expected_label": "shipping",
+        "predicted_label": "shipping",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.071,
+        "prompt_tokens": 112,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-s2",
+          "ex-s4",
+          "ex-s6"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-41",
+        "expected_label": "shipping",
+        "predicted_label": "shipping",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.688,
+        "prompt_tokens": 116,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-s2",
+          "ex-s6",
+          "ex-s5"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-42",
+        "expected_label": "shipping",
+        "predicted_label": "shipping",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 2.024,
+        "prompt_tokens": 117,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-s6",
+          "ex-s2",
+          "ex-s3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-43",
+        "expected_label": "shipping",
+        "predicted_label": "shipping",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 3.225,
+        "prompt_tokens": 115,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-s2",
+          "ex-s4",
+          "ex-s6"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-44",
+        "expected_label": "shipping",
+        "predicted_label": "shipping",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.969,
+        "prompt_tokens": 110,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-s6",
+          "ex-s2",
+          "ex-s4"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-45",
+        "expected_label": "shipping",
+        "predicted_label": "shipping",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.4,
+        "prompt_tokens": 114,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-s6",
+          "ex-s5",
+          "ex-s2"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-46",
+        "expected_label": "shipping",
+        "predicted_label": "shipping",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.08,
+        "prompt_tokens": 118,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-s2",
+          "ex-s5",
+          "ex-s1"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-47",
+        "expected_label": "shipping",
+        "predicted_label": "shipping",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 0.989,
+        "prompt_tokens": 120,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-s2",
+          "ex-s1",
+          "ex-s3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-48",
+        "expected_label": "shipping",
+        "predicted_label": "shipping",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 2.19,
+        "prompt_tokens": 117,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-s6",
+          "ex-s2",
+          "ex-s3"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-49",
+        "expected_label": "shipping",
+        "predicted_label": "shipping",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.331,
+        "prompt_tokens": 118,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-s2",
+          "ex-s3",
+          "ex-s6"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      },
+      {
+        "test_item_id": "t-50",
+        "expected_label": "shipping",
+        "predicted_label": "shipping",
+        "valid": true,
+        "correct": true,
+        "latency_ms": 1.023,
+        "prompt_tokens": 114,
+        "completion_tokens": 1,
+        "retries": 0,
+        "selected_exemplar_ids": [
+          "ex-s4",
+          "ex-s2",
+          "ex-s6"
+        ],
+        "ordering": "original",
+        "error_code": null,
+        "error_message": null
+      }
+    ]
+  },
+  "trace_count": 504
+}

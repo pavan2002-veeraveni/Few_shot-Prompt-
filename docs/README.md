@@ -6,11 +6,13 @@ Welcome to the engineering documentation for **FewShotLab** — the Topic 8 Few-
 
 | Document | Purpose |
 | --- | --- |
+| [PROJECT_DOCUMENT.md](./PROJECT_DOCUMENT.md) | Complete assessor-ready project report from planning through implementation, testing, results, and submission checklist |
 | [architecture.md](./architecture.md) | High-level system design, Mermaid diagrams (component, sequence, ER), security model, and architectural trade-offs |
 | [codebase.md](./codebase.md) | Complete annotated repository layout covering backend, frontend, datasets, Docker, and CI/CD |
 | [implementation.md](./implementation.md) | Deep-dive into core algorithms (Tasks 1–5), runtime guardrails, providers, worker, frontend CSS system, and CLI |
 | [api-reference.md](./api-reference.md) | Exhaustive REST API contract for every `/api/*` endpoint with parameters, payloads, and status/error codes |
-| [testing.md](./testing.md) | Automated `pytest` inventory (17 tests), CLI verification tasks, frontend build checks, and live Compose smoke tests |
+| [testing.md](./testing.md) | Automated `pytest` inventory (31 tests, 91% coverage), CLI verification tasks, frontend build checks, and live smoke tests |
+| [video_demonstration.md](./video_demonstration.md) | Complete 8–10 minute video recording script, narration, commands, and submission checklist (recording pending) |
 | [deployment.md](./deployment.md) | Production Dockerfiles, Compose topology, Nginx proxy, Alembic migrations, environment variables, and CI/CD pipeline |
 
 ## Quick Start

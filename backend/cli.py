@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from app.core.agent_stretch import run_topic1_agent_with_fewshot
+from app.core.agent_stretch import run_bounded_tool_agent_loop, run_topic1_agent_with_fewshot
 from app.core.evaluation import run_order_effects, run_shot_curve, run_static_vs_dynamic
 from app.core.guardrails import (
     CallTimeoutError,
@@ -47,7 +47,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Topic 8 Few-Shot Prompting Assessment CLI")
     parser.add_argument(
         "task",
-        choices=["task1", "task2", "task3", "task4", "task5", "guardrails", "stretch"],
+        choices=["task1", "task2", "task3", "task4", "task5", "guardrails", "stretch", "tool_agent"],
     )
     parser.add_argument("--provider", choices=["mock", "openai"], default="mock")
     parser.add_argument("--data-dir", type=Path, default=Path("../data"))
@@ -161,6 +161,24 @@ def main() -> None:
         )
         (args.out_dir / "stretch_agent_trace.json").write_text(json.dumps(res, indent=2))
         print(json.dumps({k: v for k, v in res.items() if k != "trace"}, indent=2))
+
+    elif args.task == "tool_agent":
+        res = run_bounded_tool_agent_loop(
+            ticket_id="T-DEMO-01",
+            ticket_text="My Visa card was charged twice on my latest invoice.",
+            exemplars=exemplars,
+            test_items=tests,
+            provider=provider,
+            k=3,
+        )
+        (args.out_dir / "tool_agent_trace.json").write_text(json.dumps(res, indent=2))
+        print(json.dumps({
+            "correlation_id": res["correlation_id"],
+            "iterations": res["iterations"],
+            "tool_calls_executed": res["tool_calls_executed"],
+            "terminated_reason": res["terminated_reason"],
+            "available_tools": res["available_tools"],
+        }, indent=2))
 
 
 if __name__ == "__main__":
