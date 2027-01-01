@@ -5,8 +5,9 @@ from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from app.config import settings
+from app.core.auth import record_audit_event, require_permission
 from app.db import get_db
-from app.models import Artifact, Dataset, DatasetItem, ExperimentResult, ExperimentRun, TraceEvent
+from app.models import Artifact, Dataset, DatasetItem, ExperimentResult, ExperimentRun, TraceEvent, User
 from app.schemas import ExperimentCreate
 from app.services.experiment_service import worker
 
@@ -14,7 +15,11 @@ router = APIRouter(prefix="/api/experiments", tags=["experiments"])
 
 
 @router.get("")
-def list_experiments(limit: int = Query(default=25, ge=1, le=100), db: Session = Depends(get_db)):
+def list_experiments(
+    limit: int = Query(default=25, ge=1, le=100),
+    _: User = Depends(require_permission("experiments:read")),
+    db: Session = Depends(get_db),
+):
     runs = db.query(ExperimentRun).order_by(ExperimentRun.created_at.desc()).limit(limit).all()
     return {
         "runs": [
@@ -24,6 +29,7 @@ def list_experiments(limit: int = Query(default=25, ge=1, le=100), db: Session =
                 "status": r.status,
                 "provider_identity": r.provider_identity,
                 "seed": r.seed,
+                "owner_id": r.owner_id,
                 "summary": r.summary_json,
                 "error_code": r.error_code,
                 "created_at": r.created_at.isoformat() if r.created_at else None,
@@ -34,7 +40,11 @@ def list_experiments(limit: int = Query(default=25, ge=1, le=100), db: Session =
 
 
 @router.post("", status_code=202)
-def create_experiment(payload: ExperimentCreate, db: Session = Depends(get_db)):
+def create_experiment(
+    payload: ExperimentCreate,
+    actor: User = Depends(require_permission("experiments:run")),
+    db: Session = Depends(get_db),
+):
     ex_ds = db.get(Dataset, payload.exemplar_dataset_id)
     test_ds = db.get(Dataset, payload.test_dataset_id)
     if not ex_ds or not test_ds:
@@ -63,6 +73,7 @@ def create_experiment(payload: ExperimentCreate, db: Session = Depends(get_db)):
     provider_id = f"{payload.provider_mode}:{payload.model_name or ('mock-fewshot-v1' if payload.provider_mode == 'mock' else 'gpt-4o-mini')}"
     run = ExperimentRun(
         task_type=payload.task_type,
+        owner_id=actor.id,
         config_json=payload.model_dump(),
         provider_identity=provider_id,
         dataset_versions_json={
@@ -81,7 +92,11 @@ def create_experiment(payload: ExperimentCreate, db: Session = Depends(get_db)):
 
 
 @router.get("/{run_id}")
-def get_experiment(run_id: str, db: Session = Depends(get_db)):
+def get_experiment(
+    run_id: str,
+    _: User = Depends(require_permission("experiments:read")),
+    db: Session = Depends(get_db),
+):
     run = db.get(ExperimentRun, run_id)
     if not run:
         raise HTTPException(status_code=404, detail={"code": "RUN_NOT_FOUND", "message": "Experiment run not found."})
@@ -89,6 +104,7 @@ def get_experiment(run_id: str, db: Session = Depends(get_db)):
     return {
         "id": run.id,
         "task_type": run.task_type,
+        "owner_id": run.owner_id,
         "status": run.status,
         "provider_identity": run.provider_identity,
         "dataset_versions": run.dataset_versions_json,
@@ -106,6 +122,7 @@ def get_experiment_results(
     run_id: str,
     limit: int = Query(default=100, ge=1, le=500),
     offset: int = Query(default=0, ge=0),
+    _: User = Depends(require_permission("experiments:read")),
     db: Session = Depends(get_db),
 ):
     if not db.get(ExperimentRun, run_id):
@@ -141,6 +158,7 @@ def get_experiment_traces(
     run_id: str,
     limit: int = Query(default=100, ge=1, le=500),
     offset: int = Query(default=0, ge=0),
+    _: User = Depends(require_permission("experiments:read")),
     db: Session = Depends(get_db),
 ):
     if not db.get(ExperimentRun, run_id):
@@ -165,16 +183,40 @@ def get_experiment_traces(
 
 
 @router.post("/{run_id}/cancel")
-def cancel_experiment(run_id: str, db: Session = Depends(get_db)):
+def cancel_experiment(
+    run_id: str,
+    actor: User = Depends(require_permission("experiments:cancel")),
+    db: Session = Depends(get_db),
+):
     run = db.get(ExperimentRun, run_id)
     if not run:
         raise HTTPException(status_code=404, detail={"code": "RUN_NOT_FOUND", "message": "Experiment run not found."})
+    # Resource ownership check: researchers can only cancel their own runs (or legacy unowned runs); admins can cancel any
+    if actor.role != "admin" and run.owner_id is not None and run.owner_id != actor.id:
+        record_audit_event(
+            db,
+            actor_username=actor.username,
+            actor_role=actor.role,
+            action="experiments:cancel",
+            resource=f"run:{run_id}",
+            allowed=False,
+            status_code=403,
+        )
+        raise HTTPException(
+            status_code=403,
+            detail={"code": "NOT_OWNER", "message": "Only the run owner or an admin can cancel this experiment."},
+        )
     signalled = worker.cancel(run_id)
     return {"run_id": run_id, "cancel_requested": signalled}
 
 
 @router.get("/{run_id}/artifacts/{name}")
-def download_artifact(run_id: str, name: str, db: Session = Depends(get_db)):
+def download_artifact(
+    run_id: str,
+    name: str,
+    _: User = Depends(require_permission("experiments:read")),
+    db: Session = Depends(get_db),
+):
     art = db.query(Artifact).filter_by(run_id=run_id, name=name).first()
     if not art:
         raise HTTPException(status_code=404, detail={"code": "ARTIFACT_NOT_FOUND", "message": "Artifact not found for run."})

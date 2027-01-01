@@ -6,9 +6,9 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import datasets, exemplars, experiments, health, settings as settings_api
+from app.api import auth, datasets, exemplars, experiments, health, settings as settings_api
 from app.db import Base, SessionLocal, engine
-from app.services.seed import seed_demo_datasets
+from app.services.seed import seed_default_users, seed_demo_datasets
 
 
 def _resolve_data_dir() -> Path:
@@ -33,6 +33,7 @@ def _init_db_and_seed() -> None:
     data_dir = _resolve_data_dir()
     db = SessionLocal()
     try:
+        seed_default_users(db)
         seed_demo_datasets(db, data_dir)
         _db_initialized = True
     finally:
@@ -67,6 +68,7 @@ app.add_middleware(
 )
 
 app.include_router(health.router)
+app.include_router(auth.router)
 app.include_router(exemplars.router)
 app.include_router(datasets.router)
 app.include_router(experiments.router)

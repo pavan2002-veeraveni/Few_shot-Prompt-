@@ -26,14 +26,14 @@ from app.main import app
 from app.schemas import ExperimentCreate
 from app.services import experiment_service
 from app.services.artifact_store import LocalArtifactStore
-from app.services.seed import seed_demo_datasets
+from app.services.seed import seed_default_users, seed_demo_datasets
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 
 
 @pytest.fixture
 def isolated_env(tmp_path, monkeypatch):
-    """Provide an isolated SQLite DB, seeded demo datasets, and temp artifact store."""
+    """Provide an isolated SQLite DB, seeded demo datasets, RBAC users, and temp artifact store."""
     db_path = tmp_path / "test_api.db"
     engine = create_engine(
         f"sqlite:///{db_path}",
@@ -44,6 +44,7 @@ def isolated_env(tmp_path, monkeypatch):
     Base.metadata.create_all(bind=engine)
 
     with TestingSession() as db:
+        seed_default_users(db)
         seed_ids = seed_demo_datasets(db, DATA_DIR)
 
     # Ensure background ExperimentWorker uses the isolated DB and artifact store
@@ -61,6 +62,9 @@ def isolated_env(tmp_path, monkeypatch):
 
     app.dependency_overrides[get_db] = _override_get_db
     with TestClient(app) as client:
+        login_res = client.post("/api/auth/login", json={"username": "admin", "password": "Admin@123"})
+        assert login_res.status_code == 200
+        client.headers["Authorization"] = f"Bearer {login_res.json()['access_token']}"
         yield client, seed_ids, art_store, TestingSession
     app.dependency_overrides.clear()
     engine.dispose()

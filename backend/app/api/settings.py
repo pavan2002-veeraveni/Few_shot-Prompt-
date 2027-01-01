@@ -1,14 +1,16 @@
 from __future__ import annotations
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
 from app.config import settings
+from app.core.auth import require_permission
+from app.models import User
 
 router = APIRouter(prefix="/api/settings", tags=["settings"])
 
 
 @router.get("")
-def get_safe_settings():
+def get_safe_settings(_: User = Depends(require_permission("settings:read"))):
     """Return safe runtime configuration only; never expose secret values."""
     return {
         "default_provider": settings.default_provider,

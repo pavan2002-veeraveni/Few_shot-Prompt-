@@ -1,12 +1,37 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 from sqlalchemy.orm import Session
 
+from app.core.auth import hash_password
 from app.core.normalization import content_hash
-from app.models import Dataset, DatasetItem
+from app.models import Dataset, DatasetItem, User
+
+
+def seed_default_users(db: Session) -> None:
+    """Idempotently seed RBAC accounts using env-overridable demo credentials."""
+    defaults = [
+        ("admin", os.getenv("SEED_ADMIN_PASSWORD", "Admin@123"), "admin"),
+        ("researcher", os.getenv("SEED_RESEARCHER_PASSWORD", "Research@123"), "researcher"),
+        ("viewer", os.getenv("SEED_VIEWER_PASSWORD", "Viewer@123"), "viewer"),
+    ]
+    changed = False
+    for username, password, role in defaults:
+        if not db.query(User).filter_by(username=username).first():
+            db.add(
+                User(
+                    username=username,
+                    password_hash=hash_password(password),
+                    role=role,
+                    is_active=True,
+                )
+            )
+            changed = True
+    if changed:
+        db.commit()
 
 
 def seed_demo_datasets(db: Session, data_dir: Path) -> dict[str, str]:

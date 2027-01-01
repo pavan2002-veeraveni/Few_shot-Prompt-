@@ -5,9 +5,10 @@ import type { DatasetSummary, ExperimentRunSummary, SafeSettings } from "../type
 interface OverviewProps {
   onSelectRun?: (id: string) => void;
   onNavigate?: (tab: string) => void;
+  canRunExperiments?: boolean;
 }
 
-export function OverviewPage({ onSelectRun, onNavigate }: OverviewProps) {
+export function OverviewPage({ onSelectRun, onNavigate, canRunExperiments = true }: OverviewProps) {
   const [health, setHealth] = useState<string>("checking...");
   const [healthOk, setHealthOk] = useState<boolean | null>(null);
   const [datasets, setDatasets] = useState<DatasetSummary[]>([]);
@@ -42,7 +43,7 @@ export function OverviewPage({ onSelectRun, onNavigate }: OverviewProps) {
             Monitor backend health, loaded evaluation datasets, active provider mode, and recent few-shot experiment runs.
           </p>
         </div>
-        {onNavigate && (
+        {onNavigate && canRunExperiments && (
           <button className="btn" onClick={() => onNavigate("experiments")}>
             Launch Experiment
           </button>
@@ -124,7 +125,7 @@ export function OverviewPage({ onSelectRun, onNavigate }: OverviewProps) {
             </div>
             <h3>No experiment runs yet</h3>
             <p>Launch a static vs. dynamic comparison, shot curve, order-effect study, or leakage audit from the Experiments tab.</p>
-            {onNavigate && (
+            {onNavigate && canRunExperiments && (
               <button className="btn secondary sm" onClick={() => onNavigate("experiments")}>
                 Go to Experiments
               </button>

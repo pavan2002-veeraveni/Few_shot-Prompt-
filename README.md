@@ -14,7 +14,9 @@ Full-stack, runnable assessment platform implementing all five Topic 8 Few-Shot 
   - Controlled agent & tool execution (`app/core/`): `tool_registry.py`, `tool_dispatcher.py`, `parallel_executor.py`, `agent_stretch.py`.
 - **Database:** PostgreSQL 16 via `docker-compose.yml` (with SQLite fallback for local CLI/pytest and ephemeral `/tmp` SQLite on Vercel when `DATABASE_URL` is unset).
 - **Providers:** Deterministic credential-free mock provider (`DeterministicMockProvider`, clearly marked `is_mock: true`) by default; real `OpenAIProvider` enabled explicitly via `OPENAI_API_KEY` environment variable only.
-- **Auth/RBAC Note:** User authentication and RBAC are outside the Topic 8 assessment specification. Tool-level permission checks (`required_permissions` in `ToolRegistry` / `ToolDispatcher`) **are** implemented and tested (`UNAUTHORIZED_TOOL`).
+- **RBAC (Role-Based Access Control):** Full authentication (`scrypt` password hashing + HMAC-SHA256 Bearer tokens) and role enforcement across backend API routes, resource ownership, tool dispatcher permissions, audit logs, and role-gated frontend views (`admin`, `researcher`, `viewer`).
+  - Demo accounts (seeded via env-overridable `SEED_*_PASSWORD`): `admin` / `Admin@123`, `researcher` / `Research@123`, `viewer` / `Viewer@123`.
+  - Public routes: `GET /api/health`, `POST /api/auth/login`. Admin-only routes: `/api/auth/users`, `/api/auth/audit-logs`.
 
 ## Dependency Pinning & Reproducibility
 
@@ -73,7 +75,7 @@ Structured JSON traces in [`traces/`](traces/):
 
 Additional outputs in [`evidence/`](evidence/): `pytest_output.txt`, `task1_exemplar_bank.json`, `task2_static_vs_dynamic.json`, `task3_shot_curve.json`, `task3_shot_curve.png`, `task4_order_effects.json`, `task5_leakage_check.json`, `guardrails_evidence.json`, `stretch_agent_trace.json`, `tool_agent_trace.json`, `secret_hygiene_check.txt`.
 
-## Observed `pytest` Output (31 Passed, 91% Coverage)
+## Observed `pytest` Output (35 Passed, 93% Coverage)
 
 Full output captured in [evidence/pytest_output.txt](evidence/pytest_output.txt):
 
@@ -81,42 +83,46 @@ Full output captured in [evidence/pytest_output.txt](evidence/pytest_output.txt)
 ============================= test session starts =============================
 platform win32 -- Python 3.13.15, pytest-9.2.0, pluggy-1.7.0
 plugins: anyio-4.16.0, platformdirs-4.16.0, cov-7.1.0
-collected 31 items
+collected 35 items
 
-tests/test_api_and_security.py::test_api_health_and_settings_hide_secrets PASSED [  3%]
-tests/test_api_and_security.py::test_api_datasets_and_leakage_audit PASSED [  6%]
-tests/test_api_and_security.py::test_api_exemplars_crud_validation_and_import_export PASSED [  9%]
-tests/test_api_and_security.py::test_api_experiments_end_to_end_and_error_contracts PASSED [ 12%]
-tests/test_api_and_security.py::test_artifact_store_blocks_traversal_and_sibling_prefix PASSED [ 16%]
-tests/test_api_and_security.py::test_secret_redaction_preserves_token_counts_and_masks_auth_tokens PASSED [ 19%]
-tests/test_api_and_security.py::test_guardrail_retry_exhaustion PASSED   [ 22%]
-tests/test_api_and_security.py::test_evaluate_condition_cooperative_cancellation PASSED [ 25%]
-tests/test_api_and_security.py::test_selector_and_normalization_edge_cases PASSED [ 29%]
-tests/test_guardrails_and_stretch.py::test_guardrail_step_limit PASSED   [ 32%]
-tests/test_guardrails_and_stretch.py::test_guardrail_timeout PASSED      [ 35%]
-tests/test_guardrails_and_stretch.py::test_guardrail_retry_recovers_on_transient_error PASSED [ 38%]
-tests/test_guardrails_and_stretch.py::test_guardrail_token_budget_rejection PASSED [ 41%]
-tests/test_guardrails_and_stretch.py::test_guardrail_output_validation_quarantine PASSED [ 45%]
-tests/test_guardrails_and_stretch.py::test_guardrail_secret_redaction PASSED [ 48%]
-tests/test_guardrails_and_stretch.py::test_stretch_topic1_agent_loop PASSED [ 51%]
-tests/test_tasks_1_to_5.py::test_task1_exemplar_bank_success PASSED      [ 54%]
-tests/test_tasks_1_to_5.py::test_task1_exemplar_validation_failure PASSED [ 58%]
-tests/test_tasks_1_to_5.py::test_task2_static_vs_dynamic_success PASSED  [ 61%]
-tests/test_tasks_1_to_5.py::test_task2_selector_invalid_mode_failure PASSED [ 64%]
-tests/test_tasks_1_to_5.py::test_task3_shot_curve_success PASSED         [ 67%]
-tests/test_tasks_1_to_5.py::test_task3_shot_curve_rejects_fewer_than_50_items PASSED [ 70%]
-tests/test_tasks_1_to_5.py::test_task4_order_effects_success_and_deterministic_shuffle PASSED [ 74%]
-tests/test_tasks_1_to_5.py::test_task4_invalid_ordering_failure PASSED   [ 77%]
-tests/test_tasks_1_to_5.py::test_task5_leakage_clean_success PASSED      [ 80%]
-tests/test_tasks_1_to_5.py::test_task5_leakage_blocks_contaminated_run PASSED [ 83%]
-tests/test_tool_dispatch_and_parallel.py::test_registry_lists_tools_and_exports_openai_schemas PASSED [ 87%]
-tests/test_tool_dispatch_and_parallel.py::test_dispatcher_valid_execution_and_error_paths PASSED [ 90%]
-tests/test_tool_dispatch_and_parallel.py::test_dispatcher_timeout_exception_retry_and_bad_output PASSED [ 93%]
-tests/test_tool_dispatch_and_parallel.py::test_parallel_executor_real_concurrency_order_and_partial_failure PASSED [ 96%]
+tests/test_api_and_security.py::test_api_health_and_settings_hide_secrets PASSED [  2%]
+tests/test_api_and_security.py::test_api_datasets_and_leakage_audit PASSED [  5%]
+tests/test_api_and_security.py::test_api_exemplars_crud_validation_and_import_export PASSED [  8%]
+tests/test_api_and_security.py::test_api_experiments_end_to_end_and_error_contracts PASSED [ 11%]
+tests/test_api_and_security.py::test_artifact_store_blocks_traversal_and_sibling_prefix PASSED [ 14%]
+tests/test_api_and_security.py::test_secret_redaction_preserves_token_counts_and_masks_auth_tokens PASSED [ 17%]
+tests/test_api_and_security.py::test_guardrail_retry_exhaustion PASSED   [ 20%]
+tests/test_api_and_security.py::test_evaluate_condition_cooperative_cancellation PASSED [ 22%]
+tests/test_api_and_security.py::test_selector_and_normalization_edge_cases PASSED [ 25%]
+tests/test_guardrails_and_stretch.py::test_guardrail_step_limit PASSED   [ 28%]
+tests/test_guardrails_and_stretch.py::test_guardrail_timeout PASSED      [ 31%]
+tests/test_guardrails_and_stretch.py::test_guardrail_retry_recovers_on_transient_error PASSED [ 34%]
+tests/test_guardrails_and_stretch.py::test_guardrail_token_budget_rejection PASSED [ 37%]
+tests/test_guardrails_and_stretch.py::test_guardrail_output_validation_quarantine PASSED [ 40%]
+tests/test_guardrails_and_stretch.py::test_guardrail_secret_redaction PASSED [ 42%]
+tests/test_guardrails_and_stretch.py::test_stretch_topic1_agent_loop PASSED [ 45%]
+tests/test_rbac.py::test_password_hashing_and_token_tamper_rejection PASSED [ 48%]
+tests/test_rbac.py::test_unauthenticated_requests_rejected_except_health_and_login PASSED [ 51%]
+tests/test_rbac.py::test_viewer_researcher_admin_permissions_and_audit_trail PASSED [ 54%]
+tests/test_rbac.py::test_rbac_user_bridges_to_tool_dispatcher PASSED     [ 57%]
+tests/test_tasks_1_to_5.py::test_task1_exemplar_bank_success PASSED      [ 60%]
+tests/test_tasks_1_to_5.py::test_task1_exemplar_validation_failure PASSED [ 62%]
+tests/test_tasks_1_to_5.py::test_task2_static_vs_dynamic_success PASSED  [ 65%]
+tests/test_tasks_1_to_5.py::test_task2_selector_invalid_mode_failure PASSED [ 68%]
+tests/test_tasks_1_to_5.py::test_task3_shot_curve_success PASSED         [ 71%]
+tests/test_tasks_1_to_5.py::test_task3_shot_curve_rejects_fewer_than_50_items PASSED [ 74%]
+tests/test_tasks_1_to_5.py::test_task4_order_effects_success_and_deterministic_shuffle PASSED [ 77%]
+tests/test_tasks_1_to_5.py::test_task4_invalid_ordering_failure PASSED   [ 80%]
+tests/test_tasks_1_to_5.py::test_task5_leakage_clean_success PASSED      [ 82%]
+tests/test_tasks_1_to_5.py::test_task5_leakage_blocks_contaminated_run PASSED [ 85%]
+tests/test_tool_dispatch_and_parallel.py::test_registry_lists_tools_and_exports_openai_schemas PASSED [ 88%]
+tests/test_tool_dispatch_and_parallel.py::test_dispatcher_valid_execution_and_error_paths PASSED [ 91%]
+tests/test_tool_dispatch_and_parallel.py::test_dispatcher_timeout_exception_retry_and_bad_output PASSED [ 94%]
+tests/test_tool_dispatch_and_parallel.py::test_parallel_executor_real_concurrency_order_and_partial_failure PASSED [ 97%]
 tests/test_tool_dispatch_and_parallel.py::test_bounded_tool_agent_loop_and_limits PASSED [100%]
 
-TOTAL                                 1550    132    91%
-============================= 31 passed in 15.79s =============================
+TOTAL                                 1759    128    93%
+============================= 35 passed in 24.51s =============================
 ```
 
 ### Task 4 Real Order Effects (`k=8`, `seed=42`, `dynamic`)

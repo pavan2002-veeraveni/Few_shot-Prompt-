@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
-import { api } from "../api/client";
+import { api, downloadAuthenticatedFile } from "../api/client";
 import type { ExemplarItem } from "../types";
 
-export function ExemplarBankPage() {
+export function ExemplarBankPage({ canWrite = true }: { canWrite?: boolean }) {
   const [items, setItems] = useState<ExemplarItem[]>([]);
   const [inputText, setInputText] = useState("");
   const [label, setLabel] = useState("billing");
@@ -37,6 +37,13 @@ export function ExemplarBankPage() {
     }
   };
 
+  const handleExport = () => {
+    downloadAuthenticatedFile("/exemplars/export", "exemplars.jsonl").catch((e: unknown) => {
+      setMsgKind("err");
+      setMsg(e instanceof Error ? e.message : "Export failed.");
+    });
+  };
+
   return (
     <div>
       <header className="page-header">
@@ -47,60 +54,69 @@ export function ExemplarBankPage() {
             Curate clean, licence-safe few-shot exemplars with validated labels for static and dynamic retrieval experiments.
           </p>
         </div>
-        <a className="btn secondary" href="/api/exemplars/export" download="exemplars.jsonl">
+        <button className="btn secondary" onClick={handleExport}>
           Export JSONL
-        </a>
+        </button>
       </header>
 
-      <div className="card">
-        <div className="card-header">
-          <div>
-            <h3>Add Curated Exemplar</h3>
-            <p className="card-description">New entries are hashed for deduplication and validated against allowed ticket classes.</p>
+      {!canWrite && (
+        <div className="alert info">
+          <span className="badge role-viewer">viewer</span>
+          <span>Read-only access: adding or deleting exemplars requires the <code>exemplars:write</code> permission (researcher or admin).</span>
+        </div>
+      )}
+
+      {canWrite && (
+        <div className="card">
+          <div className="card-header">
+            <div>
+              <h3>Add Curated Exemplar</h3>
+              <p className="card-description">New entries are hashed for deduplication and validated against allowed ticket classes.</p>
+            </div>
           </div>
-        </div>
 
-        <label>
-          Input Ticket Text
-          <textarea
-            rows={2}
-            placeholder="e.g., I was charged twice on my Visa statement for the same monthly invoice."
-            value={inputText}
-            onChange={(e) => setInputText(e.target.value)}
-          />
-        </label>
-
-        <div className="grid-2" style={{ marginTop: 14 }}>
           <label>
-            Expected Label
-            <select value={label} onChange={(e) => setLabel(e.target.value)}>
-              <option value="billing">billing</option>
-              <option value="technical">technical</option>
-              <option value="account">account</option>
-              <option value="shipping">shipping</option>
-            </select>
+            Input Ticket Text
+            <textarea
+              rows={2}
+              placeholder="e.g., I was charged twice on my Visa statement for the same monthly invoice."
+              value={inputText}
+              onChange={(e) => setInputText(e.target.value)}
+            />
           </label>
-          <label>
-            Licence
-            <input value={licence} onChange={(e) => setLicence(e.target.value)} placeholder="CC0-1.0" />
-          </label>
-        </div>
 
-        <div className="btn-row">
-          <button className="btn" onClick={add} disabled={!inputText.trim()}>
-            Add Exemplar
-          </button>
-          <a className="btn secondary" href="/api/exemplars/export" download="exemplars.jsonl">
-            Download JSONL Backup
-          </a>
-        </div>
-
-        {msg && (
-          <div className={`alert inline-feedback ${msgKind}`}>
-            <span>{msg}</span>
+          <div className="grid-2" style={{ marginTop: 14 }}>
+            <label>
+              Expected Label
+              <select value={label} onChange={(e) => setLabel(e.target.value)}>
+                <option value="billing">billing</option>
+                <option value="technical">technical</option>
+                <option value="account">account</option>
+                <option value="shipping">shipping</option>
+              </select>
+            </label>
+            <label>
+              Licence
+              <input value={licence} onChange={(e) => setLicence(e.target.value)} placeholder="CC0-1.0" />
+            </label>
           </div>
-        )}
-      </div>
+
+          <div className="btn-row">
+            <button className="btn" onClick={add} disabled={!inputText.trim()}>
+              Add Exemplar
+            </button>
+            <button className="btn secondary" onClick={handleExport}>
+              Download JSONL Backup
+            </button>
+          </div>
+
+          {msg && (
+            <div className={`alert inline-feedback ${msgKind}`}>
+              <span>{msg}</span>
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="card">
         <div className="card-header">
@@ -118,7 +134,7 @@ export function ExemplarBankPage() {
                 <th>Label</th>
                 <th>Input Text</th>
                 <th>Licence</th>
-                <th style={{ width: 96 }}>Action</th>
+                {canWrite && <th style={{ width: 96 }}>Action</th>}
               </tr>
             </thead>
             <tbody>
@@ -131,14 +147,16 @@ export function ExemplarBankPage() {
                   <td>
                     <span className="badge">{it.licence}</span>
                   </td>
-                  <td>
-                    <button
-                      className="btn danger sm"
-                      onClick={() => api.deleteExemplar(it.id).then(load)}
-                    >
-                      Delete
-                    </button>
-                  </td>
+                  {canWrite && (
+                    <td>
+                      <button
+                        className="btn danger sm"
+                        onClick={() => api.deleteExemplar(it.id).then(load)}
+                      >
+                        Delete
+                      </button>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>

@@ -88,3 +88,19 @@ class ExperimentCreate(BaseModel):
         if len(set(v)) != len(v):
             raise ValueError("shot_counts must not contain duplicates")
         return v
+
+
+class LoginRequest(BaseModel):
+    username: str = Field(..., min_length=2, max_length=80)
+    password: str = Field(..., min_length=4, max_length=128)
+
+
+class UserCreate(BaseModel):
+    username: str = Field(..., min_length=2, max_length=80, pattern=r"^[A-Za-z0-9_.-]+$")
+    password: str = Field(..., min_length=6, max_length=128)
+    role: Literal["admin", "researcher", "viewer"] = "viewer"
+
+
+class UserRoleUpdate(BaseModel):
+    role: Literal["admin", "researcher", "viewer"] | None = None
+    is_active: bool | None = None

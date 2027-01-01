@@ -1,14 +1,18 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { api, getStoredToken, setUnauthorizedHandler } from "./api/client";
+import type { AuthUser } from "./types";
+import { LoginPage } from "./pages/LoginPage";
 import { OverviewPage } from "./pages/OverviewPage";
 import { ExemplarBankPage } from "./pages/ExemplarBankPage";
 import { DatasetsLeakagePage } from "./pages/DatasetsLeakagePage";
 import { ExperimentsPage } from "./pages/ExperimentsPage";
 import { ResultsTracesPage } from "./pages/ResultsTracesPage";
 import { SettingsPage } from "./pages/SettingsPage";
+import { AccessControlPage } from "./pages/AccessControlPage";
 
-type Tab = "overview" | "exemplars" | "datasets" | "experiments" | "results" | "settings";
+type Tab = "overview" | "exemplars" | "datasets" | "experiments" | "results" | "access" | "settings";
 
-const NAV_ITEMS: Array<{ id: Tab; label: string; icon: JSX.Element }> = [
+const NAV_ITEMS: Array<{ id: Tab; label: string; requiredPermission?: string; icon: JSX.Element }> = [
   {
     id: "overview",
     label: "Overview",
@@ -24,6 +28,7 @@ const NAV_ITEMS: Array<{ id: Tab; label: string; icon: JSX.Element }> = [
   {
     id: "exemplars",
     label: "Exemplar Bank",
+    requiredPermission: "exemplars:read",
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
         <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
@@ -34,6 +39,7 @@ const NAV_ITEMS: Array<{ id: Tab; label: string; icon: JSX.Element }> = [
   {
     id: "datasets",
     label: "Datasets & Leakage",
+    requiredPermission: "datasets:read",
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
@@ -44,6 +50,7 @@ const NAV_ITEMS: Array<{ id: Tab; label: string; icon: JSX.Element }> = [
   {
     id: "experiments",
     label: "Experiments",
+    requiredPermission: "experiments:run",
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
         <path d="M9 3h6" />
@@ -56,6 +63,7 @@ const NAV_ITEMS: Array<{ id: Tab; label: string; icon: JSX.Element }> = [
   {
     id: "results",
     label: "Results & Traces",
+    requiredPermission: "experiments:read",
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
         <path d="M3 3v18h18" />
@@ -64,8 +72,20 @@ const NAV_ITEMS: Array<{ id: Tab; label: string; icon: JSX.Element }> = [
     ),
   },
   {
+    id: "access",
+    label: "Access Control",
+    requiredPermission: "users:manage",
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="3" y="11" width="18" height="11" rx="2" />
+        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+      </svg>
+    ),
+  },
+  {
     id: "settings",
     label: "Settings",
+    requiredPermission: "settings:read",
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
         <circle cx="12" cy="12" r="3" />
@@ -76,8 +96,48 @@ const NAV_ITEMS: Array<{ id: Tab; label: string; icon: JSX.Element }> = [
 ];
 
 export function App() {
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [checkingAuth, setCheckingAuth] = useState<boolean>(Boolean(getStoredToken()));
   const [tab, setTab] = useState<Tab>("overview");
   const [activeRunId, setActiveRunId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      setUser(null);
+      setTab("overview");
+    });
+    if (!getStoredToken()) {
+      setCheckingAuth(false);
+      return;
+    }
+    api
+      .me()
+      .then((u) => setUser(u))
+      .catch(() => api.logout())
+      .finally(() => setCheckingAuth(false));
+  }, []);
+
+  if (checkingAuth) {
+    return (
+      <div className="login-shell">
+        <div className="card">Restoring session...</div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <LoginPage
+        onAuthenticated={(u) => {
+          setUser(u);
+          setTab("overview");
+        }}
+      />
+    );
+  }
+
+  const can = (perm?: string) => !perm || user.permissions.includes(perm);
+  const visibleNav = NAV_ITEMS.filter((item) => can(item.requiredPermission));
 
   const openRun = (id: string) => {
     setActiveRunId(id);
@@ -103,7 +163,7 @@ export function App() {
 
         <nav className="sidebar-nav" aria-label="Primary navigation">
           <div className="sidebar-section-label">Workspace</div>
-          {NAV_ITEMS.map((item) => (
+          {visibleNav.map((item) => (
             <button
               key={item.id}
               className={`nav-btn ${tab === item.id ? "active" : ""}`}
@@ -117,23 +177,42 @@ export function App() {
         </nav>
 
         <div className="sidebar-footer">
-          <div className="sidebar-footer-title">
-            <span className="status-dot ok" />
-            <span>Guardrails Enabled</span>
+          <div className="user-chip">
+            <code>{user.username}</code>
+            <span className={`badge role-${user.role}`}>{user.role}</span>
           </div>
-          <span>All API calls stay same-origin via <code>/api/*</code>.</span>
+          <button
+            className="btn secondary sm"
+            style={{ width: "100%", marginTop: 4 }}
+            onClick={() => {
+              api.logout();
+              setUser(null);
+              setTab("overview");
+            }}
+          >
+            Sign Out
+          </button>
         </div>
       </aside>
 
       <main className="main">
         <div key={tab} className="page-enter">
           {tab === "overview" && (
-            <OverviewPage onSelectRun={openRun} onNavigate={(t) => setTab(t as Tab)} />
+            <OverviewPage
+              onSelectRun={openRun}
+              onNavigate={(t) => setTab(t as Tab)}
+              canRunExperiments={can("experiments:run")}
+            />
           )}
-          {tab === "exemplars" && <ExemplarBankPage />}
+          {tab === "exemplars" && <ExemplarBankPage canWrite={can("exemplars:write")} />}
           {tab === "datasets" && <DatasetsLeakagePage />}
-          {tab === "experiments" && <ExperimentsPage onSelectRun={openRun} />}
-          {tab === "results" && <ResultsTracesPage runId={activeRunId} />}
+          {tab === "experiments" && can("experiments:run") && (
+            <ExperimentsPage onSelectRun={openRun} />
+          )}
+          {tab === "results" && (
+            <ResultsTracesPage runId={activeRunId} currentUser={user} />
+          )}
+          {tab === "access" && can("users:manage") && <AccessControlPage />}
           {tab === "settings" && <SettingsPage />}
         </div>
       </main>

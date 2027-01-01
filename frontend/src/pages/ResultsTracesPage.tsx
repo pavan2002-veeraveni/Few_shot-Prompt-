@@ -1,15 +1,24 @@
 import { useEffect, useState } from "react";
-import { api } from "../api/client";
+import { api, downloadAuthenticatedFile, fetchAuthenticatedBlobUrl } from "../api/client";
+import type { AuthUser } from "../types";
 
-export function ResultsTracesPage({ runId }: { runId: string | null }) {
+export function ResultsTracesPage({
+  runId,
+  currentUser,
+}: {
+  runId: string | null;
+  currentUser?: AuthUser | null;
+}) {
   const [run, setRun] = useState<Record<string, unknown> | null>(null);
   const [traces, setTraces] = useState<Array<Record<string, unknown>>>([]);
   const [pollError, setPollError] = useState<string>("");
+  const [chartUrl, setChartUrl] = useState<string | null>(null);
 
   useEffect(() => {
     setRun(null);
     setTraces([]);
     setPollError("");
+    setChartUrl(null);
     if (!runId) return;
 
     let cancelled = false;
@@ -49,6 +58,29 @@ export function ResultsTracesPage({ runId }: { runId: string | null }) {
     };
   }, [runId]);
 
+  const artifacts = Array.isArray(run?.artifacts) ? (run.artifacts as Array<{ name: string }>) : [];
+  const hasChart = artifacts.some((a) => a.name === "shot_curve.png");
+
+  useEffect(() => {
+    if (!runId || !hasChart) return;
+    let active = true;
+    let objUrl: string | null = null;
+    fetchAuthenticatedBlobUrl(`/experiments/${runId}/artifacts/shot_curve.png`)
+      .then((url) => {
+        if (!active) {
+          URL.revokeObjectURL(url);
+          return;
+        }
+        objUrl = url;
+        setChartUrl(url);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+      if (objUrl) URL.revokeObjectURL(objUrl);
+    };
+  }, [runId, hasChart]);
+
   if (!runId) {
     return (
       <div>
@@ -75,8 +107,10 @@ export function ResultsTracesPage({ runId }: { runId: string | null }) {
 
   const status = String(run?.status || "loading");
   const statusTone = status === "completed" ? "ok" : status === "failed" ? "err" : "warn";
-  const artifacts = Array.isArray(run?.artifacts) ? (run.artifacts as Array<{ name: string }>) : [];
-  const hasChart = artifacts.some((a) => a.name === "shot_curve.png");
+  const ownerId = run?.owner_id as string | null | undefined;
+  const canCancel =
+    Boolean(currentUser?.permissions.includes("experiments:cancel")) &&
+    (currentUser?.role === "admin" || !ownerId || ownerId === currentUser?.id);
 
   return (
     <div>
@@ -89,7 +123,7 @@ export function ResultsTracesPage({ runId }: { runId: string | null }) {
           </p>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          {(status === "running" || status === "queued") && (
+          {(status === "running" || status === "queued") && canCancel && (
             <button
               className="btn danger sm"
               onClick={() => api.cancelExperiment(runId).catch(() => {})}
@@ -128,23 +162,25 @@ export function ResultsTracesPage({ runId }: { runId: string | null }) {
           {artifacts.length > 0 && (
             <div className="btn-row" style={{ marginTop: 0 }}>
               {artifacts.map((a) => (
-                <a
+                <button
                   key={a.name}
                   className="btn secondary sm"
-                  href={`/api/experiments/${runId}/artifacts/${a.name}`}
-                  target="_blank"
-                  rel="noreferrer"
+                  onClick={() =>
+                    downloadAuthenticatedFile(`/experiments/${runId}/artifacts/${a.name}`, a.name).catch(
+                      (e: unknown) => setPollError(e instanceof Error ? e.message : "Download failed.")
+                    )
+                  }
                 >
                   Download {a.name}
-                </a>
+                </button>
               ))}
             </div>
           )}
         </div>
 
-        {hasChart && (
+        {chartUrl && (
           <div className="chart-preview">
-            <img src={`/api/experiments/${runId}/artifacts/shot_curve.png`} alt="Few-shot accuracy curve" />
+            <img src={chartUrl} alt="Few-shot accuracy curve" />
           </div>
         )}
 

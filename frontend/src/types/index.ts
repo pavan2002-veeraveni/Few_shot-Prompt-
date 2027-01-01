@@ -1,3 +1,25 @@
+export type UserRole = "admin" | "researcher" | "viewer";
+
+export interface AuthUser {
+  id: string;
+  username: string;
+  role: UserRole;
+  is_active: boolean;
+  permissions: string[];
+  created_at: string | null;
+}
+
+export interface AuditLogEntry {
+  id: string;
+  actor_username: string;
+  actor_role: string;
+  action: string;
+  resource: string;
+  allowed: boolean;
+  status_code: number;
+  created_at: string | null;
+}
+
 export interface DatasetSummary {
   id: string;
   name: string;

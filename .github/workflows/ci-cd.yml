@@ -289,11 +289,14 @@ jobs:
           curl -fsS http://127.0.0.1:8000/api/health
           echo ""
 
-          echo "Probing backend safe settings..."
-          curl -fsS http://127.0.0.1:8000/api/settings | grep -q '"default_provider"'
+          echo "Verifying unauthenticated access is blocked (401)..."
+          CODE="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/api/settings)"
+          test "$CODE" = "401"
 
-          echo "Probing seeded demo datasets..."
-          curl -fsS http://127.0.0.1:8000/api/datasets | grep -q 'demo-exemplars'
+          echo "Logging in as seeded admin and probing protected endpoints..."
+          TOKEN="$(curl -fsS -X POST http://127.0.0.1:8000/api/auth/login -H 'Content-Type: application/json' -d '{"username":"admin","password":"Admin@123"}' | python3 -c "import sys,json; print(json.load(sys.stdin)['access_token'])")"
+          curl -fsS -H "Authorization: Bearer ${TOKEN}" http://127.0.0.1:8000/api/settings | grep -q '"default_provider"'
+          curl -fsS -H "Authorization: Bearer ${TOKEN}" http://127.0.0.1:8000/api/datasets | grep -q 'demo-exemplars'
 
           echo "Probing frontend Nginx health..."
           curl -fsS http://127.0.0.1:5173/nginx-health

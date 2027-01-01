@@ -6,9 +6,10 @@ from fastapi.responses import PlainTextResponse
 from sqlalchemy.orm import Session
 
 from app.config import settings
+from app.core.auth import require_permission
 from app.core.normalization import content_hash
 from app.db import get_db
-from app.models import Dataset, DatasetItem
+from app.models import Dataset, DatasetItem, User
 from app.schemas import ExemplarCreate, ExemplarUpdate
 
 router = APIRouter(prefix="/api/exemplars", tags=["exemplars"])
@@ -29,6 +30,7 @@ def list_exemplars(
     dataset_id: str | None = None,
     limit: int = Query(default=50, ge=1, le=200),
     offset: int = Query(default=0, ge=0),
+    _: User = Depends(require_permission("exemplars:read")),
     db: Session = Depends(get_db),
 ):
     ds_id = dataset_id or _default_exemplar_dataset(db).id
@@ -54,7 +56,12 @@ def list_exemplars(
 
 
 @router.post("", status_code=201)
-def create_exemplar(payload: ExemplarCreate, dataset_id: str | None = None, db: Session = Depends(get_db)):
+def create_exemplar(
+    payload: ExemplarCreate,
+    dataset_id: str | None = None,
+    _: User = Depends(require_permission("exemplars:write")),
+    db: Session = Depends(get_db),
+):
     ds_id = dataset_id or _default_exemplar_dataset(db).id
     h = content_hash(payload.input_text)
     if db.query(DatasetItem).filter_by(dataset_id=ds_id, content_hash=h).first():
@@ -74,7 +81,12 @@ def create_exemplar(payload: ExemplarCreate, dataset_id: str | None = None, db: 
 
 
 @router.patch("/{item_id}")
-def update_exemplar(item_id: str, payload: ExemplarUpdate, db: Session = Depends(get_db)):
+def update_exemplar(
+    item_id: str,
+    payload: ExemplarUpdate,
+    _: User = Depends(require_permission("exemplars:write")),
+    db: Session = Depends(get_db),
+):
     item = db.get(DatasetItem, item_id)
     if not item:
         raise HTTPException(status_code=404, detail={"code": "NOT_FOUND", "message": "Exemplar not found."})
@@ -108,7 +120,11 @@ def update_exemplar(item_id: str, payload: ExemplarUpdate, db: Session = Depends
 
 
 @router.delete("/{item_id}")
-def delete_exemplar(item_id: str, db: Session = Depends(get_db)):
+def delete_exemplar(
+    item_id: str,
+    _: User = Depends(require_permission("exemplars:write")),
+    db: Session = Depends(get_db),
+):
     item = db.get(DatasetItem, item_id)
     if not item:
         raise HTTPException(status_code=404, detail={"code": "NOT_FOUND", "message": "Exemplar not found."})
@@ -121,6 +137,7 @@ def delete_exemplar(item_id: str, db: Session = Depends(get_db)):
 def import_exemplars_jsonl(
     body: dict,
     dataset_id: str | None = None,
+    _: User = Depends(require_permission("exemplars:write")),
     db: Session = Depends(get_db),
 ):
     ds_id = dataset_id or _default_exemplar_dataset(db).id
@@ -164,7 +181,11 @@ def import_exemplars_jsonl(
 
 
 @router.get("/export", response_class=PlainTextResponse)
-def export_exemplars_jsonl(dataset_id: str | None = None, db: Session = Depends(get_db)):
+def export_exemplars_jsonl(
+    dataset_id: str | None = None,
+    _: User = Depends(require_permission("exemplars:read")),
+    db: Session = Depends(get_db),
+):
     ds_id = dataset_id or _default_exemplar_dataset(db).id
     items = db.query(DatasetItem).filter_by(dataset_id=ds_id).order_by(DatasetItem.created_at.asc()).all()
     lines = [

@@ -42,6 +42,8 @@ class Settings:
     )
     # Secrets are read ONLY from environment variables, never stored in DB or exposed to UI.
     openai_api_key_env_name: str = "OPENAI_API_KEY"
+    auth_secret_key: str | None = os.getenv("AUTH_SECRET_KEY") or None
+    auth_token_ttl_seconds: int = int(os.getenv("AUTH_TOKEN_TTL_SECONDS", "28800"))
     # Default runtime guardrails
     default_timeout_seconds: float = float(os.getenv("DEFAULT_TIMEOUT_SECONDS", "15.0"))
     default_max_retries: int = int(os.getenv("DEFAULT_MAX_RETRIES", "3"))
