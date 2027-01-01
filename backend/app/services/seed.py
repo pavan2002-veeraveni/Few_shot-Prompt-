@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import uuid
 from pathlib import Path
 
 from sqlalchemy.orm import Session
@@ -9,6 +10,9 @@ from sqlalchemy.orm import Session
 from app.core.auth import hash_password
 from app.core.normalization import content_hash
 from app.models import Dataset, DatasetItem, User
+
+# Deterministic namespace ensures seeded accounts share identical IDs across serverless instances
+_SEED_USER_NS = uuid.UUID("7f3d9a1c-5b2e-4f8a-9c6d-1e2f3a4b5c6d")
 
 
 def seed_default_users(db: Session) -> None:
@@ -23,6 +27,7 @@ def seed_default_users(db: Session) -> None:
         if not db.query(User).filter_by(username=username).first():
             db.add(
                 User(
+                    id=str(uuid.uuid5(_SEED_USER_NS, f"fewshotlab:{username}")),
                     username=username,
                     password_hash=hash_password(password),
                     role=role,
