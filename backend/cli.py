@@ -88,7 +88,7 @@ def main() -> None:
         print(json.dumps({"curve": res["curve"], "chart": str(chart_path)}, indent=2))
 
     elif args.task == "task4":
-        res = run_order_effects(exemplars, tests, provider, k=5, seed=42)
+        res = run_order_effects(exemplars, tests, provider, k=8, seed=42)
         (args.out_dir / "task4_order_effects.json").write_text(json.dumps(res, indent=2))
         print(json.dumps({"conditions": res["conditions"], "deltas_vs_original": res["deltas_vs_original"]}, indent=2))
 

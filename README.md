@@ -75,17 +75,54 @@ Additional outputs in [`evidence/`](evidence/): `pytest_output.txt`, `task1_exem
 
 ## Observed `pytest` Output (31 Passed, 91% Coverage)
 
+Full output captured in [evidence/pytest_output.txt](evidence/pytest_output.txt):
+
 ```text
-31 passed in 15.79s
+============================= test session starts =============================
+platform win32 -- Python 3.13.15, pytest-9.2.0, pluggy-1.7.0
+plugins: anyio-4.16.0, platformdirs-4.16.0, cov-7.1.0
+collected 31 items
+
+tests/test_api_and_security.py::test_api_health_and_settings_hide_secrets PASSED [  3%]
+tests/test_api_and_security.py::test_api_datasets_and_leakage_audit PASSED [  6%]
+tests/test_api_and_security.py::test_api_exemplars_crud_validation_and_import_export PASSED [  9%]
+tests/test_api_and_security.py::test_api_experiments_end_to_end_and_error_contracts PASSED [ 12%]
+tests/test_api_and_security.py::test_artifact_store_blocks_traversal_and_sibling_prefix PASSED [ 16%]
+tests/test_api_and_security.py::test_secret_redaction_preserves_token_counts_and_masks_auth_tokens PASSED [ 19%]
+tests/test_api_and_security.py::test_guardrail_retry_exhaustion PASSED   [ 22%]
+tests/test_api_and_security.py::test_evaluate_condition_cooperative_cancellation PASSED [ 25%]
+tests/test_api_and_security.py::test_selector_and_normalization_edge_cases PASSED [ 29%]
+tests/test_guardrails_and_stretch.py::test_guardrail_step_limit PASSED   [ 32%]
+tests/test_guardrails_and_stretch.py::test_guardrail_timeout PASSED      [ 35%]
+tests/test_guardrails_and_stretch.py::test_guardrail_retry_recovers_on_transient_error PASSED [ 38%]
+tests/test_guardrails_and_stretch.py::test_guardrail_token_budget_rejection PASSED [ 41%]
+tests/test_guardrails_and_stretch.py::test_guardrail_output_validation_quarantine PASSED [ 45%]
+tests/test_guardrails_and_stretch.py::test_guardrail_secret_redaction PASSED [ 48%]
+tests/test_guardrails_and_stretch.py::test_stretch_topic1_agent_loop PASSED [ 51%]
+tests/test_tasks_1_to_5.py::test_task1_exemplar_bank_success PASSED      [ 54%]
+tests/test_tasks_1_to_5.py::test_task1_exemplar_validation_failure PASSED [ 58%]
+tests/test_tasks_1_to_5.py::test_task2_static_vs_dynamic_success PASSED  [ 61%]
+tests/test_tasks_1_to_5.py::test_task2_selector_invalid_mode_failure PASSED [ 64%]
+tests/test_tasks_1_to_5.py::test_task3_shot_curve_success PASSED         [ 67%]
+tests/test_tasks_1_to_5.py::test_task3_shot_curve_rejects_fewer_than_50_items PASSED [ 70%]
+tests/test_tasks_1_to_5.py::test_task4_order_effects_success_and_deterministic_shuffle PASSED [ 74%]
+tests/test_tasks_1_to_5.py::test_task4_invalid_ordering_failure PASSED   [ 77%]
+tests/test_tasks_1_to_5.py::test_task5_leakage_clean_success PASSED      [ 80%]
+tests/test_tasks_1_to_5.py::test_task5_leakage_blocks_contaminated_run PASSED [ 83%]
+tests/test_tool_dispatch_and_parallel.py::test_registry_lists_tools_and_exports_openai_schemas PASSED [ 87%]
+tests/test_tool_dispatch_and_parallel.py::test_dispatcher_valid_execution_and_error_paths PASSED [ 90%]
+tests/test_tool_dispatch_and_parallel.py::test_dispatcher_timeout_exception_retry_and_bad_output PASSED [ 93%]
+tests/test_tool_dispatch_and_parallel.py::test_parallel_executor_real_concurrency_order_and_partial_failure PASSED [ 96%]
+tests/test_tool_dispatch_and_parallel.py::test_bounded_tool_agent_loop_and_limits PASSED [100%]
+
 TOTAL                                 1550    132    91%
+============================= 31 passed in 15.79s =============================
 ```
 
-Key module coverage from [evidence/pytest_output.txt](evidence/pytest_output.txt):
-- `app/api/datasets.py`: `100%` | `app/api/health.py`: `100%` | `app/api/settings.py`: `100%`
-- `app/core/guardrails.py`: `100%` | `app/core/normalization.py`: `100%` | `app/core/plotting.py`: `100%`
-- `app/models.py`: `100%` | `app/services/artifact_store.py`: `100%`
-- `app/core/leakage.py`: `98%` | `app/core/selector.py`: `98%` | `app/core/agent_stretch.py`: `97%`
-- `app/core/tool_dispatcher.py`: `95%` | `app/core/parallel_executor.py`: `90%` | `app/core/tool_registry.py`: `89%`
+### Task 4 Real Order Effects (`k=8`, `seed=42`, `dynamic`)
+- `original`: **`1.00`** (`50/50`)
+- `reversed`: **`0.94`** (`47/50`, delta **`-0.06`**)
+- `shuffled`: **`0.94`** (`47/50`, delta **`-0.06`**)
 
 ## Reflection (~300 Words)
 
